@@ -328,7 +328,7 @@
   }
 
   const FACTOR_KEYS = ["能力", "順位", "監督", "監督交代", "攻守", "調子", "会場別成績", "ホーム", "移動", "負担",
-    "欠場", "戦術", "FW対DF", "パターン", "重要度", "対戦成績", "天候", "審判", "終盤", "引き分け", "代表帰り"];
+    "欠場", "戦術", "FW対DF", "パターン", "重要度", "対戦成績", "天候", "審判", "終盤", "引き分け", "代表帰り", "連戦"];
   // 得点・失点パターン（Football LAB などの分類をまとめたもの）と、リーグ平均のおおよその割合
   const PATTERNS = [
     ["set", "セットプレー", 0.30], ["cross", "クロス", 0.18], ["combo", "崩し（ショート・スルーパス）", 0.22],
@@ -374,8 +374,8 @@
     "ピッチ不良": { t: -0.07, style: { "ポゼッション": -0.06, "ロングボール": 0.04 } },
   };
   // 今季（2026/27 J1・J2、10/30時点 250試合）の主審別成績 [試合数, ホーム勝ち, 引き分け, アウェイ勝ち, 総得点]。Jリーグ公式記録から集計
-  const REFEREES = {"木村 博之": [9, 5, 1, 3, 33], "池内 明彦": [11, 8, 1, 2, 37], "山下 良美": [6, 3, 2, 1, 21], "須谷 雄三": [7, 2, 1, 4, 22], "上田 益也": [8, 3, 0, 5, 19], "笠原 寛貴": [8, 4, 3, 1, 22], "清水 勇人": [8, 6, 0, 2, 30], "福島 孝一郎": [10, 3, 4, 3, 23], "御厨 貴文": [9, 6, 1, 2, 26], "荒木 友輔": [3, 1, 2, 0, 7], "ハルム オスマース": [3, 1, 0, 2, 13], "飯田 淳平": [7, 3, 3, 1, 18], "フロリアン エクスナー": [3, 3, 0, 0, 10], "上村 篤史": [10, 2, 2, 6, 32], "中村 太": [9, 5, 3, 1, 24], "長峯 滉希": [6, 2, 2, 2, 17], "小屋 幸栄": [10, 5, 3, 2, 29], "大橋 侑祐": [9, 4, 3, 2, 22], "傅 明": [4, 2, 2, 0, 13], "谷本 涼": [3, 0, 1, 2, 4], "高崎 航地": [5, 1, 3, 1, 10], "セサル ラモス": [3, 2, 0, 1, 10], "先立 圭吾": [3, 1, 2, 0, 9], "中井 敏博": [6, 3, 2, 1, 14], "中川 愛斗": [7, 5, 2, 0, 21], "川俣 秀": [7, 3, 2, 2, 14], "瀬田 貴仁": [6, 2, 1, 3, 17], "吉田 哲朗": [9, 6, 1, 2, 19], "田邉 裕樹": [7, 2, 1, 4, 15], "堀 善仁": [7, 3, 1, 3, 13], "小林 拓矢": [7, 3, 2, 2, 18], "窪田 陽輔": [4, 2, 1, 1, 11], "上原 直人": [5, 2, 1, 2, 15], "俵 元希": [6, 0, 2, 4, 22], "野堀 桂佑": [4, 1, 2, 1, 10], "田中 玲匡": [7, 2, 3, 2, 23], "山岡 良介": [5, 1, 1, 3, 11], "井上 知大": [4, 1, 3, 0, 5]};
-  const REF_LEAGUE = { h: 0.44, d: 0.26, a: 0.30, goals: 2.76 };
+  const REFEREES = {"池内 明彦": [21, 13, 1, 7, 66], "福島 孝一郎": [17, 5, 5, 7, 45], "上村 篤史": [17, 4, 3, 10, 63], "小屋 幸栄": [17, 5, 6, 6, 51], "中村 太": [16, 9, 4, 3, 43], "上田 益也": [16, 7, 2, 7, 35], "木村 博之": [15, 7, 2, 6, 48], "清水 勇人": [15, 10, 1, 4, 57], "小林 拓矢": [14, 4, 3, 7, 29], "吉田 哲朗": [13, 7, 1, 5, 31], "御厨 貴文": [13, 9, 1, 3, 43], "飯田 淳平": [13, 5, 4, 4, 33], "笠原 寛貴": [12, 6, 3, 3, 33], "田邉 裕樹": [12, 5, 1, 6, 28], "大橋 侑祐": [12, 5, 4, 3, 30], "中井 敏博": [11, 5, 3, 3, 33], "中川 愛斗": [11, 5, 2, 4, 31], "川俣 秀": [11, 5, 2, 4, 23], "瀬田 貴仁": [11, 5, 2, 4, 29], "堀 善仁": [10, 4, 1, 5, 25], "野堀 桂佑": [10, 5, 3, 2, 28], "長峯 滉希": [10, 3, 3, 4, 28], "須谷 雄三": [9, 3, 1, 5, 25], "俵 元希": [9, 3, 2, 4, 28], "田中 玲匡": [9, 2, 3, 4, 27], "高崎 航地": [9, 2, 5, 2, 22], "先立 圭吾": [9, 3, 2, 4, 23], "山下 良美": [8, 4, 3, 1, 23], "窪田 陽輔": [8, 4, 1, 3, 21], "井上 知大": [8, 3, 3, 2, 16], "山岡 良介": [7, 1, 1, 5, 16], "上原 直人": [6, 2, 2, 2, 15], "谷本 涼": [6, 0, 3, 3, 8], "傅 明": [5, 3, 2, 0, 17], "荒木 友輔": [4, 2, 2, 0, 10], "椎野 大地": [4, 2, 0, 2, 13], "ハルム オスマース": [3, 1, 0, 2, 13], "フロリアン エクスナー": [3, 3, 0, 0, 10], "佐々木 慎哉": [3, 2, 1, 0, 4], "本多 文哉": [3, 2, 0, 1, 5], "セサル ラモス": [3, 2, 0, 1, 10], "菊池 俊吾": [2, 2, 0, 0, 7], "國吉 真吾": [1, 0, 0, 1, 3], "松澤 慶和": [1, 0, 0, 1, 3], "宗像 瞭": [1, 0, 0, 1, 5], "大戸 魁": [1, 1, 0, 0, 3], "矢野 浩平": [1, 0, 0, 1, 3], "大坪 博和": [1, 0, 0, 1, 2], "北沢 倫章": [1, 1, 0, 0, 1], "酒井 達矢": [1, 1, 0, 0, 4]};
+  const REF_LEAGUE = { h: 0.43, d: 0.21, a: 0.36, goals: 2.76 };
   function refereeStats(name) {
     const k = String(name || "").replace(/\s+/g, "");
     const key = Object.keys(REFEREES).find(n => n.replace(/\s+/g, "") === k);
@@ -393,7 +393,8 @@
   function blankTeam(dist) {
     return { rating: 70, rank: 10, coach: 3, newCoach: false, gf: "", ga: "", form: "", venue: "",
       played: "", lateGF: "", lateGA: "", fwType: "", cbType: "", gp: blankPattern(), cp: blankPattern(), league: "", rotated: false,
-      dist, rest: 7, load: 0, inj: { gk: 0, df: 0, mf: 0, fw: 0 }, imp: 1, style: "", natl: 0, natlFar: false, natlCond: 0 };
+      dist, rest: 7, load: 0, inj: { gk: 0, df: 0, mf: 0, fw: 0 }, imp: 1, style: "", natl: 0, natlFar: false, natlCond: 0,
+      shortRec: "", normalRec: "" };
   }
   function blankFactors() {
     return { h: blankTeam(0), a: blankTeam(300), adj: 0, h2h: { hw: 0, d: 0, aw: 0 },
@@ -478,6 +479,18 @@
     return { att: -fat + cond, leak: 0.5 * fat };
   }
 
+  // 連戦：中3日以下で迎える試合にだけ効く。そのチームの「中3日以下の成績」と「通常時の成績」の差（1試合あたり勝点）を使う
+  // 今季の全体では中3日以下 105勝57分104敗（引き分け21%）で平均は通常時と変わらないが、チーム差が大きい（浦和 8-1-1、仙台 1-1-3 など）
+  // 試合数が少ないうちは差を0に寄せる（k=6）。前の試合が控え中心なら半分
+  function congestion(t) {
+    if (!(Number(t.rest) <= 3)) return 0;
+    const s = parseRecord(t.shortRec), n = parseRecord(t.normalRec);
+    if (!s.n) return 0;
+    const base = n.n ? n.ppg : 1.35;
+    const diff = (s.ppg - base) * s.n / (s.n + 6);
+    return (t.rotated ? 0.5 : 1) * clamp(diff, -1.2, 1.2);
+  }
+
   // 要素から期待得点と 1/0/2 の確率を計算（W: 要素ごとの重み）
   function model(f, W = state.w) {
     const L = Number(state.leagueAvg) || 1.43, H = f.h, A = f.a;
@@ -541,6 +554,9 @@
     // 代表帰り（疲労は得点を減らし失点を増やす。調子は攻撃面）
     const nh = natlEffect(H), na = natlEffect(A);
     add("代表帰り", (nh.att + na.leak) - (na.att + nh.leak), nh.att + na.leak + na.att + nh.leak);
+
+    // 連戦（中3日以下の試合だけ。連戦に強いチームはプラス、弱いチームはマイナス）
+    add("連戦", 0.10 * (congestion(H) - congestion(A)));
 
     let R = 0, T = 0;
     const parts = {};
@@ -776,6 +792,8 @@
         <label>中日数${num("rest", t.rest, 'min="1" max="30"')}</label>
         <label>前の試合の負担${sel("load", LOADS.map((l, k) => [k, l]), t.load)}</label>
         <label class="chk"><input type="checkbox" data-s="${side}" data-k="rotated"${t.rotated ? " checked" : ""}>前の試合は控え中心（疲労なし）</label>
+        <label>中3日以下の成績（勝-分-敗）${txt("shortRec", t.shortRec, "例: 5-1-2")}</label>
+        <label>通常時の成績（勝-分-敗）${txt("normalRec", t.normalRec, "例: 6-3-4")}</label>
         <label>代表帰りの主力（人数）${sel("natl", cnt(6), t.natl || 0)}</label>
         <label class="chk"><input type="checkbox" data-s="${side}" data-k="natlFar"${t.natlFar ? " checked" : ""}>代表は長距離遠征（時差あり）</label>
         <label>代表での調子${sel("natlCond", [[1, "好調（得点・好評）"], [0, "普通・不明"], [-1, "疲労・負傷気味"]], t.natlCond || 0)}</label>
@@ -850,7 +868,7 @@
       else if (k.startsWith("gp.") || k.startsWith("cp.")) t[k.slice(0, 2)][k.slice(3)] = el.value;
       else if (k === "newCoach" || k === "rotated" || k === "natlFar") t[k] = el.checked;
       else if (k === "natlCond") t[k] = clamp(Number(el.value) || 0, -1, 1);
-      else if (["style", "fwType", "cbType", "form", "venue", "gf", "ga", "played", "lateGF", "lateGA", "league"].includes(k)) t[k] = el.value;
+      else if (["style", "fwType", "cbType", "form", "venue", "gf", "ga", "played", "lateGF", "lateGA", "league", "shortRec", "normalRec"].includes(k)) t[k] = el.value;
       else t[k] = Math.max(0, Number(el.value) || 0);
       update();
     }));
@@ -1226,6 +1244,10 @@
   }
   // 公式くじ結果（0=ホーム勝ち, 1=引き分け, 2=アウェイ勝ち）。読み込み時に履歴へ保存する（同じ回は重複させない）
   const ROUND_RESULTS = {
+    "1675": { date: "2026-11-29", scores: ["4-1", "3-1", "1-1", "1-0", "1-0", "1-0", "1-1", "3-1", "4-1", "1-2", "1-0", "1-2", "3-0"],
+      results: [0, 0, 1, 0, 0, 0, 1, 0, 0, 2, 0, 2, 0] },
+    "1674": { date: "2026-11-25", scores: ["1-2", "2-0", "1-2", "1-0", "1-2", "2-2", "2-2", "2-1", "1-0", "4-0", "0-1", "2-1", "1-2"],
+      results: [2, 0, 2, 0, 2, 1, 1, 0, 0, 0, 2, 0, 2] },
     "1673": { date: "2026-11-21", scores: ["0-0", "2-2", "2-1", "1-0", "0-1", "0-0", "0-3", "3-1", "1-1", "0-2", "1-1", "1-1", "2-0"],
       results: [1, 1, 0, 0, 2, 1, 2, 0, 1, 2, 1, 1, 0] },
     "1666": { date: "2026-10-28", goal3: true, scores: ["1-3", "4-3", "1-1"], results: [2, 0, 1] },
@@ -1258,623 +1280,1094 @@
 
   // 公式サイト・Football LAB から取得した回ごとのデータ
   const ROUNDS = {
- "1666": {
-  "label": "第1666回 totoGOAL3（10/28 ルヴァン杯4回戦）",
-  "game": 3,
-  "kind": "goal3",
-  "note": "ルヴァンカップ1stラウンド4回戦（1発勝負、引き分けは延長→PK。GOAL3は90分の得点）。順位・得点・失点・直近5試合はJリーグ公式（10/25）、得点・失点パターンはFootball LAB（10/22）、投票率はtoto公式（10/25 17:31）。",
+ "1676": {
+  "label": "第1676回 toto（12/5・6）",
+  "game": 13,
+  "kind": "toto",
   "matches": [
    {
-    "home": "水戸",
-    "away": "C大阪",
+    "home": "千葉",
+    "away": "鹿島",
     "h": {
      "rating": 69,
-     "rank": 17,
-     "gf": 1.09,
-     "ga": 1.45,
-     "form": "負負負負負",
+     "rank": 16,
+     "gf": 1.12,
+     "ga": 1.71,
+     "form": "勝勝勝負負",
+     "played": 17,
+     "league": "J1",
+     "venue": "3-2-3",
+     "shortRec": "2-2-3",
+     "normalRec": "3-2-6",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 6
+     },
+     "cp": {
+      "set": 7,
+      "cross": 4,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 4
+     },
+     "lateGF": 3,
+     "lateGA": 8
+    },
+    "a": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.94,
+     "ga": 1.62,
+     "form": "負勝勝分分",
+     "played": 16,
+     "league": "J1",
+     "venue": "2-2-3",
+     "shortRec": "7-5-4",
+     "normalRec": "5-1-1",
      "rest": 2,
-     "load": 1,
-     "played": 11,
+     "load": 0,
+     "dist": 60,
+     "gp": {
+      "set": 12,
+      "cross": 6,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 7,
+      "cross": 6,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 4,
+      "long": 2,
+      "mid": 3
+     },
+     "lateGF": 6,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 1,
+     "d": 0,
+     "aw": 4
+    },
+    "date": "12/05",
+    "vote": [
+     13.45,
+     16.14,
+     70.41
+    ]
+   },
+   {
+    "home": "浦和",
+    "away": "名古屋",
+    "h": {
+     "rating": 71,
+     "rank": 10,
+     "gf": 1.53,
+     "ga": 2.0,
+     "form": "勝分負分負",
+     "played": 17,
+     "league": "J1",
+     "venue": "4-1-2",
+     "shortRec": "8-2-2",
+     "normalRec": "3-1-5",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 7,
+      "cross": 9,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 5,
+      "cross": 8,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 6
+     },
+     "lateGF": 3,
+     "lateGA": 8
+    },
+    "a": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.06,
+     "ga": 1.41,
+     "form": "負負分勝勝",
+     "played": 17,
+     "league": "J1",
+     "venue": "3-1-5",
+     "shortRec": "2-2-4",
+     "normalRec": "5-1-4",
+     "rest": 5,
+     "load": 0,
+     "dist": 240,
+     "gp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 2
+     },
+     "cp": {
+      "set": 2,
+      "cross": 3,
+      "combo": 12,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 3
+     },
+     "lateGF": 2,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 3,
+     "d": 1,
+     "aw": 1
+    },
+    "date": "12/05",
+    "vote": [
+     51.92,
+     24.25,
+     23.83
+    ]
+   },
+   {
+    "home": "東京V",
+    "away": "京都",
+    "h": {
+     "rating": 68,
+     "rank": 18,
+     "gf": 0.76,
+     "ga": 1.59,
+     "form": "勝勝分負負",
+     "played": 17,
+     "league": "J1",
+     "venue": "1-3-5",
+     "shortRec": "2-3-3",
+     "normalRec": "2-2-6",
+     "rest": 5,
+     "load": 0,
+     "gp": {
+      "set": 1,
+      "cross": 4,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 1
+     },
+     "cp": {
+      "set": 5,
+      "cross": 7,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 7
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 72,
+     "rank": 11,
+     "gf": 1.56,
+     "ga": 1.56,
+     "form": "分勝勝勝勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "2-3-3",
+     "shortRec": "7-4-4",
+     "normalRec": "2-1-3",
+     "rest": 3,
+     "load": 0,
+     "dist": 350,
      "gp": {
       "set": 3,
+      "cross": 4,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 0,
+      "long": 4,
+      "mid": 3
+     },
+     "cp": {
+      "set": 7,
+      "cross": 6,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 8
+     },
+     "lateGF": 4,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 1,
+     "d": 2,
+     "aw": 2
+    },
+    "date": "12/05",
+    "vote": [
+     17.38,
+     19.64,
+     62.98
+    ]
+   },
+   {
+    "home": "C大阪",
+    "away": "水戸",
+    "h": {
+     "rating": 69,
+     "rank": 15,
+     "gf": 1.12,
+     "ga": 2.0,
+     "form": "負分負分負",
+     "played": 17,
+     "league": "J1",
+     "venue": "3-3-2",
+     "shortRec": "3-5-4",
+     "normalRec": "3-2-4",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 6,
+      "cross": 2,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 2
+     },
+     "cp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 6
+     },
+     "lateGF": 3,
+     "lateGA": 2
+    },
+    "a": {
+     "rating": 69,
+     "rank": 13,
+     "gf": 0.94,
+     "ga": 1.59,
+     "form": "負負勝勝勝",
+     "played": 17,
+     "league": "J1",
+     "venue": "2-1-5",
+     "shortRec": "3-1-5",
+     "normalRec": "4-2-4",
+     "rest": 5,
+     "load": 0,
+     "dist": 490,
+     "gp": {
+      "set": 8,
       "cross": 1,
       "combo": 2,
       "counter": 0,
       "dribble": 2,
       "long": 0,
-      "mid": 4
+      "mid": 3
      },
      "cp": {
-      "set": 4,
-      "cross": 3,
-      "combo": 6,
+      "set": 7,
+      "cross": 7,
+      "combo": 8,
       "counter": 0,
-      "dribble": 0,
+      "dribble": 1,
       "long": 0,
-      "mid": 3
-     }
+      "mid": 4
+     },
+     "lateGF": 3,
+     "lateGA": 4
     },
-    "a": {
-     "rating": 70,
-     "rank": 12,
-     "gf": 1.0,
-     "ga": 1.58,
-     "form": "負分分負分",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 3,
+     "aw": 0
+    },
+    "date": "12/05",
+    "vote": [
+     50.32,
+     23.46,
+     26.22
+    ]
+   },
+   {
+    "home": "長崎",
+    "away": "清水",
+    "h": {
+     "rating": 69,
+     "rank": 19,
+     "gf": 1.06,
+     "ga": 1.47,
+     "form": "負分分負負",
+     "played": 17,
+     "league": "J1",
+     "venue": "3-2-3",
+     "shortRec": "3-1-4",
+     "normalRec": "0-4-6",
+     "rest": 5,
+     "load": 0,
      "gp": {
-      "set": 1,
-      "cross": 0,
-      "combo": 3,
+      "set": 4,
+      "cross": 2,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 1
+     },
+     "cp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 5,
       "counter": 0,
       "dribble": 2,
       "long": 1,
       "mid": 3
      },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 69,
+     "rank": 14,
+     "gf": 0.71,
+     "ga": 1.53,
+     "form": "負負分負勝",
+     "played": 17,
+     "league": "J1",
+     "venue": "2-1-5",
+     "shortRec": "1-2-4",
+     "normalRec": "4-1-6",
+     "rest": 6,
+     "load": 0,
+     "dist": 830,
+     "gp": {
+      "set": 5,
+      "cross": 2,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 1
+     },
      "cp": {
-      "set": 1,
-      "cross": 4,
-      "combo": 6,
+      "set": 4,
+      "cross": 3,
+      "combo": 11,
       "counter": 0,
       "dribble": 1,
-      "long": 0,
-      "mid": 5
+      "long": 1,
+      "mid": 6
      },
-     "dist": 500
+     "lateGF": 1,
+     "lateGA": 3
     },
     "weather": "良好",
     "imp": 1,
-    "vote": {
-     "h": [
-      30.76,
-      36.0,
-      19.58,
-      13.66
-     ],
-     "a": [
-      20.0,
-      32.43,
-      29.83,
-      17.74
-     ]
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
     },
-    "avg5": [
-     1.8,
-     1.6
+    "date": "12/05",
+    "vote": [
+     31.47,
+     28.78,
+     39.75
     ]
    },
    {
-    "home": "横浜FM",
-    "away": "広島",
+    "home": "広島",
+    "away": "神戸",
     "h": {
-     "rating": 73,
-     "rank": 9,
-     "gf": 1.33,
+     "rating": 76,
+     "rank": 4,
+     "gf": 2.18,
      "ga": 1.0,
-     "form": "分勝分分分",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
+     "form": "勝分分分負",
+     "played": 17,
+     "league": "J1",
+     "venue": "5-2-0",
+     "shortRec": "5-1-4",
+     "normalRec": "5-4-0",
+     "rest": 7,
+     "load": 0,
      "gp": {
+      "set": 9,
+      "cross": 6,
+      "combo": 12,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 7
+     },
+     "cp": {
       "set": 2,
+      "cross": 4,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 2
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 75,
+     "rank": 5,
+     "gf": 1.69,
+     "ga": 1.06,
+     "form": "分負分負勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "4-0-3",
+     "shortRec": "9-2-3",
+     "normalRec": "4-2-3",
+     "rest": 4,
+     "load": 0,
+     "dist": 250,
+     "gp": {
+      "set": 8,
+      "cross": 9,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 2,
+      "cross": 3,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 6
+     },
+     "lateGF": 6,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 1,
+     "aw": 4
+    },
+    "date": "12/06",
+    "vote": [
+     45.09,
+     26.4,
+     28.51
+    ]
+   },
+   {
+    "home": "G大阪",
+    "away": "横浜FM",
+    "h": {
+     "rating": 69,
+     "rank": 17,
+     "gf": 1.12,
+     "ga": 1.62,
+     "form": "分分負負勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "1-2-4",
+     "shortRec": "5-6-3",
+     "normalRec": "0-2-6",
+     "rest": 3,
+     "load": 0,
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 7,
+      "cross": 7,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 4
+     },
+     "lateGF": 4,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.53,
+     "ga": 1.12,
+     "form": "負負分勝分",
+     "played": 17,
+     "league": "J1",
+     "venue": "3-5-1",
+     "shortRec": "5-5-2",
+     "normalRec": "4-4-1",
+     "rest": 6,
+     "load": 0,
+     "dist": 380,
+     "gp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 6,
       "cross": 3,
       "combo": 5,
       "counter": 0,
-      "dribble": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 3
+     },
+     "lateGF": 3,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "12/06",
+    "vote": [
+     20.86,
+     21.16,
+     57.98
+    ]
+   },
+   {
+    "home": "柏",
+    "away": "福岡",
+    "h": {
+     "rating": 76,
+     "rank": 2,
+     "gf": 2.12,
+     "ga": 1.38,
+     "form": "勝勝勝負勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "6-0-3",
+     "shortRec": "10-2-3",
+     "normalRec": "7-0-2",
+     "rest": 4,
+     "load": 0,
+     "gp": {
+      "set": 1,
+      "cross": 8,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 9,
+      "long": 1,
+      "mid": 5
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 1
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 66,
+     "rank": 20,
+     "gf": 0.88,
+     "ga": 1.71,
+     "form": "負分負負負",
+     "played": 17,
+     "league": "J1",
+     "venue": "0-0-8",
+     "shortRec": "0-1-7",
+     "normalRec": "3-1-6",
+     "rest": 6,
+     "load": 0,
+     "dist": 910,
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
       "long": 0,
       "mid": 5
      },
      "cp": {
-      "set": 2,
-      "cross": 2,
-      "combo": 3,
+      "set": 5,
+      "cross": 9,
+      "combo": 7,
       "counter": 0,
       "dribble": 0,
       "long": 0,
-      "mid": 4
-     }
+      "mid": 8
+     },
+     "lateGF": 1,
+     "lateGA": 6
     },
-    "a": {
-     "rating": 78,
-     "rank": 2,
-     "gf": 2.42,
-     "ga": 0.83,
-     "form": "勝勝勝負勝",
-     "rest": 3,
-     "load": 1,
-     "played": 12,
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 3,
+     "d": 0,
+     "aw": 2
+    },
+    "date": "12/06",
+    "vote": [
+     82.85,
+     9.26,
+     7.89
+    ]
+   },
+   {
+    "home": "町田",
+    "away": "岡山",
+    "h": {
+     "rating": 77,
+     "rank": 3,
+     "gf": 2.12,
+     "ga": 0.69,
+     "form": "分勝分分勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "4-4-1",
+     "shortRec": "8-4-1",
+     "normalRec": "6-3-1",
+     "rest": 2,
+     "load": 0,
      "gp": {
-      "set": 5,
-      "cross": 4,
-      "combo": 6,
+      "set": 8,
+      "cross": 9,
+      "combo": 7,
       "counter": 0,
       "dribble": 2,
       "long": 0,
       "mid": 8
      },
      "cp": {
-      "set": 2,
-      "cross": 2,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 0
-     },
-     "dist": 650
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": {
-     "h": [
-      24.66,
-      34.29,
-      25.88,
-      15.17
-     ],
-     "a": [
-      17.83,
-      29.42,
-      30.85,
-      21.9
-     ]
-    },
-    "avg5": [
-     1.2,
-     2.0
-    ]
-   },
-   {
-    "home": "名古屋",
-    "away": "浦和",
-    "h": {
-     "rating": 70,
-     "rank": 11,
-     "gf": 1.17,
-     "ga": 1.5,
-     "form": "負負勝勝分",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
-     "gp": {
       "set": 3,
-      "cross": 3,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 3
-     },
-     "cp": {
-      "set": 1,
       "cross": 2,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 3,
-      "long": 0,
-      "mid": 4
-     }
-    },
-    "a": {
-     "rating": 73,
-     "rank": 6,
-     "gf": 1.75,
-     "ga": 1.92,
-     "form": "負勝負勝勝",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
-     "gp": {
-      "set": 6,
-      "cross": 8,
       "combo": 2,
       "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 4
+      "dribble": 1,
+      "long": 2,
+      "mid": 1
      },
-     "cp": {
-      "set": 3,
-      "cross": 7,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 4
-     },
-     "dist": 250
+     "lateGF": 4,
+     "lateGA": 1
     },
-    "weather": "良好",
-    "imp": 1,
-    "vote": {
-     "h": [
-      20.53,
-      32.46,
-      28.43,
-      18.58
-     ],
-     "a": [
-      21.52,
-      33.46,
-      27.65,
-      17.37
-     ]
-    },
-    "avg5": [
-     2.4,
-     2.2
-    ]
-   }
-  ]
- },
- "1668": {
-  "label": "第1668回 toto（10/31・11/1）",
-  "game": 13,
-  "kind": "toto",
-  "note": "対象試合・投票率・対戦成績はtoto公式（10/30 15:09）、順位・得点・失点・直近5試合はJリーグ公式、得点・失点パターンはFootball LAB（10/26・27更新）。ルヴァン杯（10/28）とACL（10/27・28）に出たチームは中2〜3日で、延長・PKまで戦ったチームは負担「高」。",
-  "matches": [
-   {
-    "home": "岡山",
-    "away": "FC東京",
-    "h": {
-     "rating": 71,
-     "rank": 10,
-     "gf": 1.25,
-     "ga": 1.42,
-     "form": "負負負勝負",
-     "rest": 6,
-     "load": 0,
-     "played": 12,
+    "a": {
+     "rating": 72,
+     "rank": 9,
+     "gf": 1.18,
+     "ga": 1.35,
+     "form": "負分勝勝分",
+     "played": 17,
      "league": "J1",
+     "venue": "3-2-4",
+     "shortRec": "4-1-1",
+     "normalRec": "4-2-5",
+     "rest": 7,
+     "load": 0,
+     "dist": 510,
      "gp": {
-      "set": 1,
-      "cross": 3,
-      "combo": 6,
+      "set": 4,
+      "cross": 4,
+      "combo": 7,
       "counter": 0,
       "dribble": 0,
       "long": 2,
       "mid": 3
      },
      "cp": {
-      "set": 5,
+      "set": 8,
       "cross": 1,
-      "combo": 4,
+      "combo": 6,
       "counter": 0,
       "dribble": 2,
       "long": 3,
-      "mid": 2
-     }
-    },
-    "a": {
-     "rating": 78,
-     "rank": 2,
-     "gf": 2.25,
-     "ga": 0.67,
-     "form": "勝勝勝分勝",
-     "rest": 6,
-     "load": 0,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 7,
-      "cross": 6,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 6
-     },
-     "cp": {
-      "set": 3,
-      "cross": 1,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
       "mid": 3
      },
-     "dist": 500
+     "lateGF": 3,
+     "lateGA": 3
     },
     "weather": "良好",
     "imp": 1,
-    "vote": [
-     14.61,
-     16.17,
-     69.22
-    ],
     "h2h": {
-     "hw": 1,
-     "d": 0,
-     "aw": 3
+     "hw": 2,
+     "d": 2,
+     "aw": 1
     },
-    "date": "10/31"
+    "date": "12/06",
+    "vote": [
+     68.07,
+     21.09,
+     10.84
+    ]
    },
    {
-    "home": "水戸",
-    "away": "広島",
+    "home": "札幌",
+    "away": "新潟",
     "h": {
-     "rating": 68,
-     "rank": 17,
-     "gf": 1.0,
-     "ga": 1.83,
-     "form": "負負負負負",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
+     "rating": 73,
+     "rank": 9,
+     "gf": 1.4,
+     "ga": 1.25,
+     "form": "勝負勝勝負",
+     "played": 20,
+     "league": "J2",
+     "venue": "5-1-3",
+     "shortRec": "5-0-3",
+     "normalRec": "5-2-6",
+     "rest": 5,
+     "load": 0,
      "gp": {
-      "set": 3,
-      "cross": 1,
-      "combo": 2,
+      "set": 6,
+      "cross": 3,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 5,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 7,
+      "cross": 7,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 3
+     },
+     "lateGF": 6,
+     "lateGA": 2
+    },
+    "a": {
+     "rating": 75,
+     "rank": 1,
+     "gf": 1.65,
+     "ga": 1.5,
+     "form": "勝負勝勝勝",
+     "played": 20,
+     "league": "J2",
+     "venue": "4-2-3",
+     "shortRec": "8-0-2",
+     "normalRec": "6-2-3",
+     "rest": 5,
+     "load": 0,
+     "dist": 600,
+     "gp": {
+      "set": 11,
+      "cross": 10,
+      "combo": 6,
       "counter": 0,
       "dribble": 2,
       "long": 0,
       "mid": 4
      },
      "cp": {
-      "set": 6,
-      "cross": 5,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 4
-     }
-    },
-    "a": {
-     "rating": 78,
-     "rank": 3,
-     "gf": 2.42,
-     "ga": 0.83,
-     "form": "勝勝勝負勝",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 5,
-      "cross": 5,
+      "set": 11,
+      "cross": 6,
       "combo": 8,
       "counter": 0,
-      "dribble": 3,
+      "dribble": 2,
       "long": 0,
-      "mid": 8
+      "mid": 3
      },
-     "cp": {
-      "set": 2,
-      "cross": 2,
-      "combo": 6,
+     "lateGF": 3,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 2,
+     "aw": 3
+    },
+    "date": "12/05",
+    "vote": [
+     25.62,
+     19.08,
+     55.3
+    ]
+   },
+   {
+    "home": "藤枝",
+    "away": "秋田",
+    "h": {
+     "rating": 69,
+     "rank": 17,
+     "gf": 0.95,
+     "ga": 1.25,
+     "form": "負勝負負負",
+     "played": 20,
+     "league": "J2",
+     "venue": "3-4-3",
+     "shortRec": "1-3-6",
+     "normalRec": "3-4-4",
+     "rest": 5,
+     "load": 0,
+     "gp": {
+      "set": 11,
+      "cross": 3,
+      "combo": 2,
       "counter": 0,
-      "dribble": 0,
+      "dribble": 3,
       "long": 0,
       "mid": 0
      },
-     "dist": 750
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     10.68,
-     12.19,
-     77.13
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 1,
-     "aw": 2
-    },
-    "date": "10/31"
-   },
-   {
-    "home": "神戸",
-    "away": "名古屋",
-    "h": {
-     "rating": 75,
-     "rank": 5,
-     "gf": 1.5,
-     "ga": 0.92,
-     "form": "勝負勝負分",
-     "rest": 3,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 5,
-      "cross": 6,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 0,
-      "long": 1,
-      "mid": 5
-     },
      "cp": {
-      "set": 0,
-      "cross": 3,
-      "combo": 1,
+      "set": 3,
+      "cross": 2,
+      "combo": 10,
       "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 3
-     }
+      "dribble": 4,
+      "long": 0,
+      "mid": 6
+     },
+     "lateGF": 3,
+     "lateGA": 6
     },
     "a": {
-     "rating": 70,
-     "rank": 11,
-     "gf": 1.17,
-     "ga": 1.5,
-     "form": "負勝勝分分",
-     "rest": 2,
-     "load": 2,
-     "played": 12,
-     "league": "J1",
+     "rating": 71,
+     "rank": 13,
+     "gf": 1.1,
+     "ga": 1.2,
+     "form": "勝負勝分分",
+     "played": 20,
+     "league": "J2",
+     "venue": "0-3-6",
+     "shortRec": "2-3-3",
+     "normalRec": "4-3-5",
+     "rest": 5,
+     "load": 0,
+     "dist": 560,
      "gp": {
-      "set": 4,
-      "cross": 3,
+      "set": 13,
+      "cross": 2,
       "combo": 4,
       "counter": 0,
       "dribble": 0,
-      "long": 0,
-      "mid": 3
-     },
-     "cp": {
-      "set": 1,
-      "cross": 2,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 3,
-      "long": 0,
-      "mid": 4
-     },
-     "dist": 200,
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 0
-     },
-     "news": "MF高嶺朋樹 出場停止"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     65.57,
-     19.42,
-     15.01
-    ],
-    "h2h": {
-     "hw": 3,
-     "d": 2,
-     "aw": 0
-    },
-    "date": "10/31"
-   },
-   {
-    "home": "鹿島",
-    "away": "C大阪",
-    "h": {
-     "rating": 74,
-     "rank": 8,
-     "gf": 2.08,
-     "ga": 1.75,
-     "form": "分勝勝分負",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 7,
-      "cross": 6,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 4
-     },
-     "cp": {
-      "set": 3,
-      "cross": 5,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 4,
-      "long": 1,
-      "mid": 5
-     },
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "DFキム・テヒョン 右脛骨近位端骨折（10/29発表）"
-    },
-    "a": {
-     "rating": 70,
-     "rank": 12,
-     "gf": 1.0,
-     "ga": 1.58,
-     "form": "分分負分分",
-     "rest": 2,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 0,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 3
-     },
-     "cp": {
-      "set": 1,
-      "cross": 4,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 5
-     },
-     "dist": 500
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     68.51,
-     18.16,
-     13.33
-    ],
-    "h2h": {
-     "hw": 3,
-     "d": 1,
-     "aw": 1
-    },
-    "date": "10/31"
-   },
-   {
-    "home": "柏",
-    "away": "浦和",
-    "h": {
-     "rating": 76,
-     "rank": 4,
-     "gf": 2.08,
-     "ga": 1.58,
-     "form": "勝勝負分勝",
-     "rest": 3,
-     "load": 2,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 7,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 6,
       "long": 1,
       "mid": 2
      },
      "cp": {
-      "set": 2,
-      "cross": 5,
-      "combo": 8,
+      "set": 7,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 3,
+      "long": 2,
+      "mid": 3
+     },
+     "lateGF": 3,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 2,
+     "aw": 1
+    },
+    "date": "12/05",
+    "vote": [
+     29.72,
+     31.46,
+     38.82
+    ]
+   },
+   {
+    "home": "徳島",
+    "away": "磐田",
+    "h": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.15,
+     "form": "負勝負勝勝",
+     "played": 20,
+     "league": "J2",
+     "venue": "3-1-5",
+     "shortRec": "3-0-3",
+     "normalRec": "5-2-6",
+     "rest": 5,
+     "load": 0,
+     "gp": {
+      "set": 5,
+      "cross": 4,
+      "combo": 5,
       "counter": 0,
       "dribble": 1,
-      "long": 0,
-      "mid": 3
-     }
+      "long": 3,
+      "mid": 2
+     },
+     "cp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 4
+     },
+     "lateGF": 0,
+     "lateGA": 2
     },
     "a": {
      "rating": 73,
      "rank": 7,
-     "gf": 1.75,
-     "ga": 1.92,
-     "form": "勝負勝勝勝",
-     "rest": 2,
-     "load": 2,
-     "played": 12,
-     "league": "J1",
+     "gf": 1.2,
+     "ga": 0.9,
+     "form": "分勝勝負勝",
+     "played": 20,
+     "league": "J2",
+     "venue": "4-2-4",
+     "shortRec": "4-3-3",
+     "normalRec": "7-1-4",
+     "rest": 5,
+     "load": 0,
+     "dist": 300,
+     "gp": {
+      "set": 11,
+      "cross": 5,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 5
+     },
+     "lateGF": 5,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "12/05",
+    "vote": [
+     23.53,
+     21.26,
+     55.21
+    ]
+   },
+   {
+    "home": "仙台",
+    "away": "湘南",
+    "h": {
+     "rating": 75,
+     "rank": 3,
+     "gf": 1.85,
+     "ga": 0.9,
+     "form": "勝勝分負勝",
+     "played": 20,
+     "league": "J2",
+     "venue": "6-3-1",
+     "shortRec": "2-1-4",
+     "normalRec": "9-3-1",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 10,
+      "cross": 5,
+      "combo": 15,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 2
+     },
+     "lateGF": 4,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.05,
+     "ga": 0.85,
+     "form": "分勝勝勝負",
+     "played": 20,
+     "league": "J2",
+     "venue": "4-5-1",
+     "shortRec": "2-1-2",
+     "normalRec": "5-7-2",
+     "rest": 6,
+     "load": 0,
+     "dist": 360,
      "gp": {
       "set": 6,
       "cross": 8,
@@ -1885,291 +2378,1198 @@
       "mid": 4
      },
      "cp": {
-      "set": 3,
-      "cross": 7,
-      "combo": 7,
+      "set": 9,
+      "cross": 0,
+      "combo": 3,
       "counter": 0,
       "dribble": 2,
       "long": 0,
-      "mid": 4
+      "mid": 3
      },
-     "dist": 0
+     "lateGF": 6,
+     "lateGA": 3
     },
     "weather": "良好",
     "imp": 1,
-    "vote": [
-     53.16,
-     21.62,
-     25.22
-    ],
     "h2h": {
      "hw": 2,
      "d": 1,
      "aw": 2
     },
-    "date": "10/31"
-   },
+    "date": "12/06",
+    "vote": [
+     68.0,
+     18.08,
+     13.92
+    ]
+   }
+  ],
+  "note": "（暫定・調査反映前）対象試合・投票率・対戦成績はtoto公式（12/4 23:22）、順位・得点・失点・直近5試合・日程はJリーグ公式、得点・失点パターンはFootball LAB。"
+ },
+ "1675": {
+  "label": "第1675回 toto（11/28・29）",
+  "game": 13,
+  "kind": "toto",
+  "matches": [
    {
     "home": "京都",
-    "away": "清水",
+    "away": "C大阪",
     "h": {
-     "rating": 68,
-     "rank": 16,
-     "gf": 1.25,
-     "ga": 1.92,
-     "form": "勝負負分分",
-     "rest": 3,
-     "load": 1,
-     "played": 12,
+     "rating": 71,
+     "rank": 11,
+     "gf": 1.4,
+     "ga": 1.6,
+     "form": "分分勝勝勝",
+     "played": 15,
      "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 2,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 0,
-      "long": 1,
-      "mid": 2
-     },
-     "cp": {
-      "set": 6,
-      "cross": 5,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 3,
-      "long": 0,
-      "mid": 8
-     },
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "DF佐藤響 出場停止（警告累積）"
+     "venue": "3-1-3",
+     "shortRec": "6-4-3",
+     "normalRec": "2-1-3",
+     "rest": 3,
+     "load": 0
     },
     "a": {
      "rating": 69,
      "rank": 13,
-     "gf": 0.83,
-     "ga": 1.67,
-     "form": "勝勝分負負",
-     "rest": 6,
-     "load": 0,
-     "played": 12,
+     "gf": 1.12,
+     "ga": 1.88,
+     "form": "勝負分負分",
+     "played": 16,
      "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 2,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 2
-     },
-     "cp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 4
-     },
-     "dist": 250
+     "venue": "1-3-4",
+     "shortRec": "3-5-3",
+     "normalRec": "3-2-4",
+     "rest": 2,
+     "load": 0,
+     "dist": 50
     },
     "weather": "良好",
     "imp": 1,
-    "vote": [
-     40.25,
-     27.93,
-     31.82
-    ],
     "h2h": {
      "hw": 1,
-     "d": 1,
+     "d": 0,
+     "aw": 4
+    },
+    "date": "11/28",
+    "vote": [
+     53.24,
+     23.21,
+     23.55
+    ]
+   },
+   {
+    "home": "柏",
+    "away": "広島",
+    "h": {
+     "rating": 76,
+     "rank": 3,
+     "gf": 2.07,
+     "ga": 1.4,
+     "form": "勝勝勝勝負",
+     "played": 15,
+     "league": "J1",
+     "venue": "5-0-3",
+     "shortRec": "8-2-3",
+     "normalRec": "7-0-2",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 77,
+     "rank": 2,
+     "gf": 2.25,
+     "ga": 0.88,
+     "form": "負勝分分分",
+     "played": 16,
+     "league": "J1",
+     "venue": "4-3-2",
+     "shortRec": "5-1-3",
+     "normalRec": "5-4-0",
+     "rest": 2,
+     "load": 0,
+     "dist": 700
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 2,
      "aw": 3
     },
-    "date": "10/31"
+    "date": "11/28",
+    "vote": [
+     33.22,
+     27.98,
+     38.8
+    ]
    },
    {
-    "home": "千葉",
-    "away": "福岡",
+    "home": "横浜FM",
+    "away": "FC東京",
     "h": {
-     "rating": 67,
-     "rank": 20,
-     "gf": 1.0,
-     "ga": 2.0,
-     "form": "負分分負分",
-     "rest": 7,
-     "load": 0,
-     "played": 12,
+     "rating": 74,
+     "rank": 7,
+     "gf": 1.56,
+     "ga": 1.12,
+     "form": "分負負分勝",
+     "played": 16,
      "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 3
-     },
-     "cp": {
-      "set": 6,
-      "cross": 3,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 4
-     }
+     "venue": "3-3-1",
+     "shortRec": "5-4-2",
+     "normalRec": "4-4-1",
+     "rest": 3,
+     "load": 0
     },
     "a": {
-     "rating": 67,
-     "rank": 19,
-     "gf": 1.08,
-     "ga": 1.75,
-     "form": "負勝負負負",
-     "rest": 7,
-     "load": 0,
-     "played": 12,
+     "rating": 79,
+     "rank": 1,
+     "gf": 2.38,
+     "ga": 0.62,
+     "form": "勝勝勝勝分",
+     "played": 16,
      "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 2,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 4,
-      "cross": 7,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 5
-     },
-     "dist": 900,
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 0,
-      "fw": 1
-     },
-     "news": "FW福島和毅 負傷で手術"
+     "venue": "5-2-0",
+     "shortRec": "3-3-1",
+     "normalRec": "9-1-0",
+     "rest": 3,
+     "load": 0,
+     "dist": 20
     },
     "weather": "良好",
     "imp": 1,
-    "vote": [
-     39.92,
-     31.47,
-     28.61
-    ],
     "h2h": {
      "hw": 1,
-     "d": 2,
-     "aw": 2
+     "d": 0,
+     "aw": 4
     },
-    "date": "11/01"
+    "date": "11/29",
+    "vote": [
+     17.11,
+     19.91,
+     62.98
+    ]
    },
    {
-    "home": "長崎",
-    "away": "東京V",
+    "home": "水戸",
+    "away": "長崎",
     "h": {
-     "rating": 70,
-     "rank": 14,
-     "gf": 1.25,
-     "ga": 1.58,
-     "form": "分分負勝負",
-     "rest": 7,
-     "load": 0,
-     "played": 12,
+     "rating": 69,
+     "rank": 16,
+     "gf": 0.94,
+     "ga": 1.69,
+     "form": "負負負勝勝",
+     "played": 16,
      "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 0,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 2
-     },
-     "cp": {
-      "set": 4,
-      "cross": 4,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 4
-     }
+     "venue": "2-2-4",
+     "shortRec": "2-1-5",
+     "normalRec": "4-2-4",
+     "rest": 3,
+     "load": 0
     },
     "a": {
-     "rating": 67,
+     "rating": 69,
      "rank": 18,
-     "gf": 0.75,
-     "ga": 1.75,
-     "form": "負負負分勝",
-     "rest": 7,
-     "load": 0,
-     "played": 12,
+     "gf": 1.12,
+     "ga": 1.5,
+     "form": "負負分分負",
+     "played": 16,
      "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 3,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 1
-     },
-     "cp": {
-      "set": 3,
-      "cross": 4,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 8
-     },
-     "dist": 950,
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 0
-     },
-     "news": "MF森田晃樹 左鎖骨骨折 全治6〜10週"
+     "venue": "0-3-5",
+     "shortRec": "3-1-3",
+     "normalRec": "0-4-6",
+     "rest": 3,
+     "load": 0,
+     "dist": 1050
     },
     "weather": "良好",
     "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "11/29",
     "vote": [
-     52.79,
-     24.92,
-     22.29
-    ],
+     40.53,
+     28.04,
+     31.43
+    ]
+   },
+   {
+    "home": "名古屋",
+    "away": "福岡",
+    "h": {
+     "rating": 70,
+     "rank": 12,
+     "gf": 1.06,
+     "ga": 1.5,
+     "form": "負負負分勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "2-2-3",
+     "shortRec": "1-2-4",
+     "normalRec": "5-1-4",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 66,
+     "rank": 20,
+     "gf": 0.94,
+     "ga": 1.75,
+     "form": "負負分負負",
+     "played": 16,
+     "league": "J1",
+     "venue": "0-0-7",
+     "shortRec": "0-1-6",
+     "normalRec": "3-1-6",
+     "rest": 3,
+     "load": 0,
+     "dist": 640
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 2,
+     "aw": 1
+    },
+    "date": "11/29",
+    "vote": [
+     71.85,
+     16.05,
+     12.1
+    ]
+   },
+   {
+    "home": "清水",
+    "away": "浦和",
+    "h": {
+     "rating": 68,
+     "rank": 17,
+     "gf": 0.69,
+     "ga": 1.62,
+     "form": "負負負分負",
+     "played": 16,
+     "league": "J1",
+     "venue": "2-2-4",
+     "shortRec": "0-2-4",
+     "normalRec": "4-1-6",
+     "rest": 2,
+     "load": 0
+    },
+    "a": {
+     "rating": 71,
+     "rank": 10,
+     "gf": 1.62,
+     "ga": 2.06,
+     "form": "分勝分負分",
+     "played": 16,
+     "league": "J1",
+     "venue": "3-1-5",
+     "shortRec": "8-2-1",
+     "normalRec": "3-1-5",
+     "rest": 2,
+     "load": 0,
+     "dist": 140
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 3,
+     "aw": 2
+    },
+    "date": "11/28",
+    "vote": [
+     14.8,
+     22.08,
+     63.12
+    ]
+   },
+   {
+    "home": "鹿島",
+    "away": "岡山",
+    "h": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 2.0,
+     "ga": 1.67,
+     "form": "勝負勝勝分",
+     "played": 15,
+     "league": "J1",
+     "venue": "5-1-2",
+     "shortRec": "7-3-4",
+     "normalRec": "5-1-1",
+     "rest": 2,
+     "load": 0
+    },
+    "a": {
+     "rating": 72,
+     "rank": 9,
+     "gf": 1.19,
+     "ga": 1.38,
+     "form": "負負分勝勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "3-1-4",
+     "shortRec": "4-0-1",
+     "normalRec": "4-2-5",
+     "rest": 2,
+     "load": 0,
+     "dist": 630
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 1,
+     "d": 0,
+     "aw": 1
+    },
+    "date": "11/28",
+    "vote": [
+     70.41,
+     16.45,
+     13.14
+    ]
+   },
+   {
+    "home": "神戸",
+    "away": "千葉",
+    "h": {
+     "rating": 74,
+     "rank": 6,
+     "gf": 1.6,
+     "ga": 1.07,
+     "form": "勝分負分負",
+     "played": 15,
+     "league": "J1",
+     "venue": "4-3-1",
+     "shortRec": "7-2-3",
+     "normalRec": "4-2-3",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 69,
+     "rank": 14,
+     "gf": 1.12,
+     "ga": 1.62,
+     "form": "分勝勝勝負",
+     "played": 16,
+     "league": "J1",
+     "venue": "1-2-5",
+     "shortRec": "2-2-2",
+     "normalRec": "3-2-6",
+     "rest": 2,
+     "load": 0,
+     "dist": 460
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 4,
+     "aw": 1
+    },
+    "date": "11/28",
+    "vote": [
+     72.89,
+     15.84,
+     11.27
+    ]
+   },
+   {
+    "home": "町田",
+    "away": "東京V",
+    "h": {
+     "rating": 77,
+     "rank": 4,
+     "gf": 2.0,
+     "ga": 0.67,
+     "form": "分分勝分分",
+     "played": 15,
+     "league": "J1",
+     "venue": "3-4-1",
+     "shortRec": "6-4-1",
+     "normalRec": "6-3-1",
+     "rest": 2,
+     "load": 0
+    },
+    "a": {
+     "rating": 69,
+     "rank": 15,
+     "gf": 0.75,
+     "ga": 1.44,
+     "form": "勝勝勝分負",
+     "played": 16,
+     "league": "J1",
+     "venue": "2-3-2",
+     "shortRec": "2-3-2",
+     "normalRec": "2-2-6",
+     "rest": 3,
+     "load": 0,
+     "dist": 10
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 2,
+     "aw": 1
+    },
+    "date": "11/29",
+    "vote": [
+     67.82,
+     22.01,
+     10.17
+    ]
+   },
+   {
+    "home": "川崎F",
+    "away": "G大阪",
+    "h": {
+     "rating": 74,
+     "rank": 5,
+     "gf": 1.94,
+     "ga": 1.56,
+     "form": "負負負勝勝",
+     "played": 16,
+     "league": "J1",
+     "venue": "5-2-1",
+     "shortRec": "7-0-4",
+     "normalRec": "4-3-2",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 68,
+     "rank": 19,
+     "gf": 1.07,
+     "ga": 1.67,
+     "form": "勝分分負負",
+     "played": 15,
+     "league": "J1",
+     "venue": "1-4-3",
+     "shortRec": "4-6-2",
+     "normalRec": "0-2-6",
+     "rest": 3,
+     "load": 0,
+     "dist": 380
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 2,
+     "aw": 3
+    },
+    "date": "11/29",
+    "vote": [
+     69.18,
+     16.23,
+     14.59
+    ]
+   },
+   {
+    "home": "八戸",
+    "away": "藤枝",
+    "h": {
+     "rating": 69,
+     "rank": 17,
+     "gf": 0.79,
+     "ga": 1.53,
+     "form": "負負分勝負",
+     "played": 19,
+     "league": "J2",
+     "venue": "2-1-7",
+     "shortRec": "1-1-4",
+     "normalRec": "3-2-8",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 70,
+     "rank": 16,
+     "gf": 1.0,
+     "ga": 1.26,
+     "form": "負負勝負負",
+     "played": 19,
+     "league": "J2",
+     "venue": "1-3-5",
+     "shortRec": "1-3-5",
+     "normalRec": "3-4-4",
+     "rest": 3,
+     "load": 0,
+     "dist": 690
+    },
+    "weather": "良好",
+    "imp": 1,
     "h2h": {
      "hw": 2,
      "d": 1,
      "aw": 2
     },
-    "date": "11/01"
+    "date": "11/29",
+    "vote": [
+     35.09,
+     33.12,
+     31.79
+    ]
    },
    {
-    "home": "町田",
-    "away": "G大阪",
+    "home": "宮崎",
+    "away": "鳥栖",
     "h": {
-     "rating": 78,
-     "rank": 1,
-     "gf": 2.5,
-     "ga": 0.83,
-     "form": "負勝勝勝分",
+     "rating": 74,
+     "rank": 6,
+     "gf": 1.63,
+     "ga": 1.11,
+     "form": "勝勝勝分負",
+     "played": 19,
+     "league": "J2",
+     "venue": "5-4-1",
+     "shortRec": "4-0-3",
+     "normalRec": "5-6-1",
      "rest": 3,
-     "load": 1,
-     "played": 12,
+     "load": 0
+    },
+    "a": {
+     "rating": 72,
+     "rank": 10,
+     "gf": 1.21,
+     "ga": 1.11,
+     "form": "勝負勝分勝",
+     "played": 19,
+     "league": "J2",
+     "venue": "2-2-5",
+     "shortRec": "8-0-4",
+     "normalRec": "2-3-5",
+     "rest": 3,
+     "load": 0,
+     "dist": 190
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 1,
+     "d": 1,
+     "aw": 1
+    },
+    "date": "11/29",
+    "vote": [
+     45.26,
+     21.96,
+     32.78
+    ]
+   },
+   {
+    "home": "仙台",
+    "away": "山形",
+    "h": {
+     "rating": 75,
+     "rank": 3,
+     "gf": 1.79,
+     "ga": 0.95,
+     "form": "負勝勝分負",
+     "played": 19,
+     "league": "J2",
+     "venue": "5-3-1",
+     "shortRec": "1-1-4",
+     "normalRec": "9-3-1",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 70,
+     "rank": 15,
+     "gf": 0.89,
+     "ga": 1.11,
+     "form": "勝負負負勝",
+     "played": 19,
+     "league": "J2",
+     "venue": "2-1-6",
+     "shortRec": "3-0-6",
+     "normalRec": "4-1-6",
+     "rest": 3,
+     "load": 0,
+     "dist": 50
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 5,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/29",
+    "vote": [
+     79.27,
+     11.89,
+     8.84
+    ]
+   }
+  ],
+  "note": "対象試合・投票率・対戦成績はtoto公式、順位・得点・失点・直近5試合・日程はJリーグ公式（11/28時点）。11/25のミッドウィーク開催から中2〜3日で連戦因子を適用（ACL組の鹿島・京都・柏・神戸・G大阪は11/24・25のACLから中2〜3日）。得点・失点パターンは未設定。"
+ },
+ "1674": {
+  "label": "第1674回 toto（11/25）",
+  "game": 13,
+  "kind": "toto",
+  "matches": [
+   {
+    "home": "千葉",
+    "away": "名古屋",
+    "h": {
+     "rating": 70,
+     "rank": 13,
+     "gf": 1.13,
+     "ga": 1.6,
+     "form": "負分勝勝勝",
+     "played": 15,
+     "league": "J1",
+     "venue": "3-2-2",
+     "shortRec": "2-2-2",
+     "normalRec": "3-2-5",
+     "rest": 4,
+     "load": 0
+    },
+    "a": {
+     "rating": 69,
+     "rank": 14,
+     "gf": 1.0,
+     "ga": 1.53,
+     "form": "分負負負分",
+     "played": 15,
+     "league": "J1",
+     "venue": "2-1-5",
+     "shortRec": "0-2-4",
+     "normalRec": "5-1-4",
+     "rest": 3,
+     "load": 0,
+     "dist": 270
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "岡山",
+    "away": "清水",
+    "h": {
+     "rating": 71,
+     "rank": 10,
+     "gf": 1.13,
+     "ga": 1.47,
+     "form": "勝負負分勝",
+     "played": 15,
+     "league": "J1",
+     "venue": "3-1-3",
+     "shortRec": "3-0-1",
+     "normalRec": "4-2-5",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 69,
+     "rank": 16,
+     "gf": 0.73,
+     "ga": 1.6,
+     "form": "負負負負分",
+     "played": 15,
+     "league": "J1",
+     "venue": "2-1-4",
+     "shortRec": "0-2-4",
+     "normalRec": "4-1-5",
+     "rest": 4,
+     "load": 0,
+     "dist": 420
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "長崎",
+    "away": "川崎F",
+    "h": {
+     "rating": 69,
+     "rank": 17,
+     "gf": 1.13,
+     "ga": 1.47,
+     "form": "勝負負分分",
+     "played": 15,
+     "league": "J1",
+     "venue": "3-2-2",
+     "shortRec": "3-1-2",
+     "normalRec": "0-4-6",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 74,
+     "rank": 6,
+     "gf": 1.93,
+     "ga": 1.6,
+     "form": "負負負負勝",
+     "played": 15,
+     "league": "J1",
+     "venue": "2-2-3",
+     "shortRec": "6-0-4",
+     "normalRec": "4-3-2",
+     "rest": 3,
+     "load": 0,
+     "dist": 950
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "水戸",
+    "away": "東京V",
+    "h": {
+     "rating": 68,
+     "rank": 19,
+     "gf": 0.93,
+     "ga": 1.8,
+     "form": "負負負負勝",
+     "played": 15,
+     "league": "J1",
+     "venue": "1-2-4",
+     "shortRec": "2-1-5",
+     "normalRec": "3-2-4",
+     "rest": 4,
+     "load": 0
+    },
+    "a": {
+     "rating": 69,
+     "rank": 15,
+     "gf": 0.8,
+     "ga": 1.47,
+     "form": "分勝勝勝分",
+     "played": 15,
+     "league": "J1",
+     "venue": "2-3-1",
+     "shortRec": "2-3-1",
+     "normalRec": "2-2-6",
+     "rest": 3,
+     "load": 0,
+     "dist": 120
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "福岡",
+    "away": "横浜FM",
+    "h": {
+     "rating": 67,
+     "rank": 20,
+     "gf": 0.93,
+     "ga": 1.73,
+     "form": "負負負分負",
+     "played": 15,
+     "league": "J1",
+     "venue": "2-2-4",
+     "shortRec": "0-1-5",
+     "normalRec": "3-1-6",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.53,
+     "ga": 1.13,
+     "form": "勝分負負分",
+     "played": 15,
+     "league": "J1",
+     "venue": "2-5-1",
+     "shortRec": "4-4-2",
+     "normalRec": "4-4-1",
+     "rest": 3,
+     "load": 0,
+     "dist": 870
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "FC東京",
+    "away": "広島",
+    "h": {
+     "rating": 79,
+     "rank": 1,
+     "gf": 2.4,
+     "ga": 0.53,
+     "form": "分勝勝勝勝",
+     "played": 15,
+     "league": "J1",
+     "venue": "6-1-1",
+     "shortRec": "3-2-1",
+     "normalRec": "9-1-0",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 77,
+     "rank": 2,
+     "gf": 2.27,
+     "ga": 0.8,
+     "form": "勝負勝分分",
+     "played": 15,
+     "league": "J1",
+     "venue": "4-2-2",
+     "shortRec": "5-0-3",
+     "normalRec": "5-4-0",
+     "rest": 3,
+     "load": 0,
+     "dist": 660
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "浦和",
+    "away": "C大阪",
+    "h": {
+     "rating": 71,
+     "rank": 9,
+     "gf": 1.6,
+     "ga": 2.07,
+     "form": "負分勝分負",
+     "played": 15,
+     "league": "J1",
+     "venue": "4-0-2",
+     "shortRec": "8-1-1",
+     "normalRec": "3-1-5",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 69,
+     "rank": 12,
+     "gf": 1.07,
+     "ga": 1.87,
+     "form": "負勝負分負",
+     "played": 15,
+     "league": "J1",
+     "venue": "1-2-4",
+     "shortRec": "3-4-3",
+     "normalRec": "3-2-4",
+     "rest": 3,
+     "load": 0,
+     "dist": 400
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "札幌",
+    "away": "藤枝",
+    "h": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.39,
+     "ga": 1.17,
+     "form": "勝勝勝負勝",
+     "played": 18,
+     "league": "J2",
+     "venue": "4-1-3",
+     "shortRec": "4-0-2",
+     "normalRec": "5-2-6",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 70,
+     "rank": 15,
+     "gf": 1.0,
+     "ga": 1.22,
+     "form": "分負負勝負",
+     "played": 18,
+     "league": "J2",
+     "venue": "1-3-4",
+     "shortRec": "1-3-4",
+     "normalRec": "3-4-4",
+     "rest": 3,
+     "load": 0,
+     "dist": 940
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "山形",
+    "away": "磐田",
+    "h": {
+     "rating": 70,
+     "rank": 16,
+     "gf": 0.89,
+     "ga": 1.17,
+     "form": "勝勝負負負",
+     "played": 18,
+     "league": "J2",
+     "venue": "4-0-5",
+     "shortRec": "2-0-6",
+     "normalRec": "4-1-6",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.28,
+     "ga": 0.94,
+     "form": "勝勝分勝勝",
+     "played": 18,
+     "league": "J2",
+     "venue": "4-2-3",
+     "shortRec": "3-3-2",
+     "normalRec": "7-1-4",
+     "rest": 3,
+     "load": 0,
+     "dist": 450
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "鳥栖",
+    "away": "大分",
+    "h": {
+     "rating": 71,
+     "rank": 11,
+     "gf": 1.06,
+     "ga": 1.17,
+     "form": "負勝負勝分",
+     "played": 18,
+     "league": "J2",
+     "venue": "5-1-3",
+     "shortRec": "7-0-4",
+     "normalRec": "2-3-5",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.17,
+     "ga": 1.17,
+     "form": "負勝負負分",
+     "played": 18,
+     "league": "J2",
+     "venue": "1-5-3",
+     "shortRec": "1-3-2",
+     "normalRec": "4-5-3",
+     "rest": 3,
+     "load": 0,
+     "dist": 110
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "いわき",
+    "away": "富山",
+    "h": {
+     "rating": 72,
+     "rank": 10,
+     "gf": 1.61,
+     "ga": 1.39,
+     "form": "勝負勝分分",
+     "played": 18,
+     "league": "J2",
+     "venue": "5-1-2",
+     "shortRec": "1-2-3",
+     "normalRec": "5-2-5",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 75,
+     "rank": 5,
+     "gf": 1.78,
+     "ga": 1.06,
+     "form": "勝勝勝負分",
+     "played": 18,
+     "league": "J2",
+     "venue": "7-0-1",
+     "shortRec": "6-0-2",
+     "normalRec": "4-5-2",
+     "rest": 3,
+     "load": 0,
+     "dist": 330
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "横浜FC",
+    "away": "仙台",
+    "h": {
+     "rating": 74,
+     "rank": 6,
+     "gf": 1.78,
+     "ga": 1.17,
+     "form": "勝勝勝負負",
+     "played": 18,
+     "league": "J2",
+     "venue": "5-1-2",
+     "shortRec": "6-2-1",
+     "normalRec": "4-2-5",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 76,
+     "rank": 2,
+     "gf": 1.83,
+     "ga": 0.89,
+     "form": "負負勝勝分",
+     "played": 18,
+     "league": "J2",
+     "venue": "5-1-3",
+     "shortRec": "1-1-3",
+     "normalRec": "9-3-1",
+     "rest": 3,
+     "load": 0,
+     "dist": 340
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   },
+   {
+    "home": "大宮",
+    "away": "徳島",
+    "h": {
+     "rating": 75,
+     "rank": 3,
+     "gf": 1.78,
+     "ga": 1.17,
+     "form": "勝勝勝勝負",
+     "played": 18,
+     "league": "J2",
+     "venue": "5-3-1",
+     "shortRec": "1-2-2",
+     "normalRec": "7-4-2",
+     "rest": 3,
+     "load": 0
+    },
+    "a": {
+     "rating": 70,
+     "rank": 14,
+     "gf": 0.89,
+     "ga": 1.17,
+     "form": "負負負勝負",
+     "played": 18,
+     "league": "J2",
+     "venue": "3-1-5",
+     "shortRec": "1-0-3",
+     "normalRec": "5-2-6",
+     "rest": 2,
+     "load": 0,
+     "dist": 500
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/25"
+   }
+  ],
+  "note": "対象試合・結果はtoto公式、順位・得点・失点・直近5試合・日程はJリーグ公式（11/25時点）。投票率と対戦成績は締切後のため取得できず（投票率は未使用、対戦成績は0扱い）。J1・J2ともに11/21・22から中3日のミッドウィーク開催で、連戦（中3日以下）因子を適用。得点・失点パターンは未設定。"
+ },
+ "1673": {
+  "label": "第1673回 toto（11/21）",
+  "game": 13,
+  "kind": "toto",
+  "matches": [
+   {
+    "home": "町田",
+    "away": "長崎",
+    "h": {
+     "rating": 77,
+     "rank": 4,
+     "gf": 2.14,
+     "ga": 0.71,
+     "form": "勝勝分分分",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
      "league": "J1",
      "gp": {
       "set": 8,
@@ -2189,1442 +3589,1084 @@
       "long": 1,
       "mid": 1
      },
-     "news": "10/29 ACL2 上海申花戦（アウェイ1-0勝ち）から中2日、上海から帰国"
+     "news": "代表帰り：相馬（11/17パラグアイ戦 先発45分）・小川（同 途中出場30分）はシンガポールから帰国、テテ・イェンギ（豪州代表、ドーハ→アンマン2試合、カタール戦で得点）は中東から帰国直後。代表組（相馬・小川・テテ）が11/17の試合から帰国。11/15ルヴァン杯QFを突破。リーグ6試合連続無失点、直近3試合連続0-0。ルヴァン杯4強",
+     "natl": 3,
+     "natlFar": false,
+     "natlCond": 0
     },
     "a": {
      "rating": 69,
-     "rank": 15,
-     "gf": 1.17,
-     "ga": 1.75,
-     "form": "負負分勝分",
-     "rest": 3,
-     "load": 1,
-     "played": 12,
+     "rank": 16,
+     "gf": 1.21,
+     "ga": 1.57,
+     "form": "負勝負負分",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
      "league": "J1",
      "gp": {
       "set": 3,
-      "cross": 2,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 3
-     },
-     "cp": {
-      "set": 6,
-      "cross": 5,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 2
-     },
-     "dist": 350,
-     "inj": {
-      "gk": 1,
-      "df": 0,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "GK一森純 出場停止"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     74.32,
-     13.89,
-     11.79
-    ],
-    "h2h": {
-     "hw": 3,
-     "d": 1,
-     "aw": 0
-    },
-    "date": "11/01"
-   },
-   {
-    "home": "横浜FM",
-    "away": "川崎F",
-    "h": {
-     "rating": 73,
-     "rank": 9,
-     "gf": 1.33,
-     "ga": 1.0,
-     "form": "勝分分分分",
-     "rest": 3,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 3,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 3,
-      "cross": 2,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 4
-     },
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 0
-     },
-     "news": "MF知念慶 全治6〜8週"
-    },
-    "a": {
-     "rating": 75,
-     "rank": 6,
-     "gf": 2.08,
-     "ga": 1.5,
-     "form": "分負勝勝勝",
-     "rest": 3,
-     "load": 1,
-     "played": 12,
-     "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 5,
+      "cross": 1,
       "combo": 9,
       "counter": 0,
-      "dribble": 1,
-      "long": 2,
-      "mid": 6
+      "dribble": 2,
+      "long": 0,
+      "mid": 2
      },
      "cp": {
       "set": 4,
-      "cross": 4,
-      "combo": 4,
+      "cross": 6,
+      "combo": 5,
       "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 6
+      "dribble": 2,
+      "long": 1,
+      "mid": 4
      },
-     "dist": 0
+     "dist": 950
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     27.41,
-     26.89,
-     45.7
+     78.7,
+     12.46,
+     8.84
     ],
     "h2h": {
      "hw": 2,
      "d": 1,
      "aw": 2
     },
-    "date": "11/01"
+    "date": "11/21"
    },
    {
-    "home": "仙台",
-    "away": "大宮",
+    "home": "広島",
+    "away": "横浜FM",
     "h": {
-     "rating": 76,
-     "rank": 1,
-     "gf": 1.69,
-     "ga": 0.85,
-     "form": "勝勝分勝負",
-     "rest": 6,
+     "rating": 78,
+     "rank": 3,
+     "gf": 2.29,
+     "ga": 0.71,
+     "form": "勝負勝勝分",
+     "rest": 5,
      "load": 0,
-     "played": 13,
-     "league": "J2",
+     "played": 14,
+     "league": "J1",
      "gp": {
       "set": 5,
-      "cross": 3,
-      "combo": 9,
+      "cross": 6,
+      "combo": 10,
       "counter": 0,
-      "dribble": 1,
+      "dribble": 3,
       "long": 0,
-      "mid": 4
+      "mid": 8
      },
      "cp": {
-      "set": 5,
+      "set": 2,
       "cross": 2,
-      "combo": 0,
+      "combo": 6,
       "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 0
-     }
-    },
-    "a": {
-     "rating": 74,
-     "rank": 6,
-     "gf": 1.77,
-     "ga": 1.23,
-     "form": "分勝負負分",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J2",
-     "gp": {
-      "set": 7,
-      "cross": 1,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 4
-     },
-     "cp": {
-      "set": 5,
-      "cross": 3,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 3,
+      "dribble": 0,
       "long": 0,
-      "mid": 1
+      "mid": 0
      },
-     "dist": 300,
      "inj": {
       "gk": 0,
       "df": 0,
       "mf": 1,
-      "fw": 0
+      "fw": 1
      },
-     "news": "MF加藤玄 出場停止（警告累積）"
+     "news": "代表帰り：中野就斗（11/14ブラジル戦 先発、11/19練習復帰）。クシニ・イェンギ（豪州、中東2試合）・中島洋太朗（U-21、スペイン・エジプト遠征）は11/20合流で先発は不透明。MF加藤陸次樹・川村拓夢 右膝内側側副靱帯損傷。3試合連続無失点。前節 町田と0-0",
+     "natl": 2,
+     "natlFar": false,
+     "natlCond": 0
     },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     58.05,
-     21.74,
-     20.21
-    ],
-    "h2h": {
-     "hw": 1,
-     "d": 1,
-     "aw": 3
-    },
-    "date": "10/31"
-   },
-   {
-    "home": "新潟",
-    "away": "富山",
-    "h": {
-     "rating": 74,
-     "rank": 2,
-     "gf": 1.46,
-     "ga": 1.62,
-     "form": "勝分負勝勝",
-     "rest": 6,
+    "a": {
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.5,
+     "ga": 1.07,
+     "form": "分分分勝分",
+     "rest": 5,
      "load": 0,
-     "played": 13,
-     "league": "J2",
+     "played": 14,
+     "league": "J1",
      "gp": {
-      "set": 4,
-      "cross": 7,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 3
-     },
-     "cp": {
       "set": 5,
-      "cross": 5,
+      "cross": 3,
       "combo": 7,
       "counter": 0,
       "dribble": 0,
       "long": 0,
-      "mid": 4
-     }
-    },
-    "a": {
-     "rating": 75,
-     "rank": 3,
-     "gf": 1.77,
-     "ga": 0.92,
-     "form": "勝分分勝負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J2",
-     "gp": {
-      "set": 3,
-      "cross": 8,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 2
+      "mid": 6
      },
      "cp": {
-      "set": 4,
+      "set": 5,
       "cross": 2,
-      "combo": 1,
+      "combo": 3,
       "counter": 0,
       "dribble": 1,
       "long": 0,
       "mid": 4
      },
-     "dist": 200,
+     "dist": 650,
+     "inj": {
+      "gk": 0,
+      "df": 2,
+      "mf": 2,
+      "fw": 1
+     },
+     "news": "三井寺はU-21を負傷辞退し11/15ベンチ入り、天野は11/15に得点。DF諏訪間幸成 出場停止、FW宮市亮 出場停止、MF知念慶・MF山根陸・DF角田涼太朗 負傷。ルヴァン杯2試合を消化、リーグ直近6試合で5引き分け。DF諏訪間幸成 出場停止、FW宮市亮も11/21対象（※他大会での退場）、MF知念慶 離脱。リーグ10戦無敗（引き分けが多い）。ルヴァン杯は鹿島に2連敗"
+    },
+    "weather": "雨",
+    "imp": 1,
+    "vote": [
+     60.85,
+     19.78,
+     19.37
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "京都",
+    "away": "浦和",
+    "h": {
+     "rating": 70,
+     "rank": 12,
+     "gf": 1.36,
+     "ga": 1.64,
+     "form": "負分分勝勝",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 1,
+      "cross": 2,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 0,
+      "long": 2,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 8
+     },
+     "news": "DF加藤蓮・トレヴィザン、MF齊藤未月 長期離脱。11/24にACLE浦項戦（中2日）。直近4回の対戦は3引き分け。2連勝（前節 名古屋に2-0）",
+     "inj": {
+      "gk": 0,
+      "df": 1,
+      "mf": 0,
+      "fw": 0
+     }
+    },
+    "a": {
+     "rating": 72,
+     "rank": 9,
+     "gf": 1.64,
+     "ga": 2.07,
+     "form": "勝勝勝負分",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 7,
+      "cross": 8,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 4,
+      "cross": 7,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 6
+     },
+     "dist": 350,
+     "news": "笹修大がU-21（スペイン・エジプト遠征）から帰国。11/15ルヴァン杯QF突破（C大阪と1-1）",
+     "natl": 1,
+     "natlFar": false,
+     "natlCond": 0
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     28.16,
+     28.27,
+     43.57
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 3,
+     "aw": 2
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "川崎F",
+    "away": "福岡",
+    "h": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 2.0,
+     "ga": 1.71,
+     "form": "勝勝勝負負",
+     "rest": 5,
+     "load": 1,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 4,
+      "cross": 5,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 6
+     },
+     "cp": {
+      "set": 7,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 6
+     },
+     "news": "大関友翔がU-21遠征から帰国（控え）。公式戦4連敗、ルヴァン杯2試合で7失点。前節 柏に1-2。11/15ルヴァン杯QF 柏に4-5で敗退。直近5試合1勝4敗。前節 柏に1-2、ルヴァン杯も柏に敗退",
+     "natl": 0,
+     "natlFar": false,
+     "natlCond": 0
+    },
+    "a": {
+     "rating": 67,
+     "rank": 20,
+     "gf": 1.0,
+     "ga": 1.79,
+     "form": "負負負負分",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 5,
+      "cross": 7,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 7
+     },
+     "dist": 850,
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 0,
+      "fw": 1
+     },
+     "news": "FW福島和毅 手術。城福新監督の初陣（監督交代直後）。前節 長崎と1-1",
+     "newCoach": true
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     77.82,
+     12.07,
+     10.11
+    ],
+    "h2h": {
+     "hw": 3,
+     "d": 1,
+     "aw": 1
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "G大阪",
+    "away": "岡山",
+    "h": {
+     "rating": 69,
+     "rank": 18,
+     "gf": 1.14,
+     "ga": 1.71,
+     "form": "分勝分分負",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 2,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 7,
+      "cross": 5,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 4
+     },
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 1
+     },
+     "news": "イーライ・アダムス（豪州代表で負傷帰国）、ウェルトン（肉離れ）欠場見込み。11/25にACLE（中3日）"
+    },
+    "a": {
+     "rating": 70,
+     "rank": 10,
+     "gf": 1.14,
+     "ga": 1.57,
+     "form": "負勝負負分",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 3,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 2,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 1,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
+      "long": 3,
+      "mid": 4
+     },
+     "dist": 150,
      "inj": {
       "gk": 0,
       "df": 1,
       "mf": 0,
       "fw": 0
      },
-     "news": "DF深澤壯太 両肩関節唇損傷 全治約6か月"
+     "news": "鈴木喜丈 出場停止"
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     51.2,
-     22.36,
-     26.44
+     41.63,
+     29.38,
+     28.99
     ],
     "h2h": {
-     "hw": 0,
-     "d": 0,
+     "hw": 2,
+     "d": 1,
      "aw": 2
     },
-    "date": "10/31"
+    "date": "11/21"
    },
    {
-    "home": "宮崎",
-    "away": "大分",
+    "home": "東京V",
+    "away": "名古屋",
     "h": {
-     "rating": 73,
-     "rank": 7,
-     "gf": 1.46,
-     "ga": 1.23,
-     "form": "分分分勝勝",
-     "rest": 6,
+     "rating": 69,
+     "rank": 14,
+     "gf": 0.86,
+     "ga": 1.57,
+     "form": "負分勝勝勝",
+     "rest": 5,
      "load": 0,
-     "played": 13,
-     "league": "J2",
+     "played": 14,
+     "league": "J1",
      "gp": {
-      "set": 3,
-      "cross": 2,
+      "set": 1,
+      "cross": 4,
       "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 1
+     },
+     "cp": {
+      "set": 3,
+      "cross": 5,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 8
+     },
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "森田晃樹は復帰済み（11/7先発）。監督は相馬直樹（10/8就任）。MF森田晃樹 鎖骨骨折。3連勝"
+    },
+    "a": {
+     "rating": 69,
+     "rank": 13,
+     "gf": 1.07,
+     "ga": 1.64,
+     "form": "勝分分負負",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     },
+     "cp": {
+      "set": 1,
+      "cross": 3,
+      "combo": 11,
       "counter": 0,
       "dribble": 3,
       "long": 1,
-      "mid": 6
+      "mid": 4
+     },
+     "dist": 200,
+     "news": "4戦未勝利"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     40.21,
+     27.42,
+     32.37
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "C大阪",
+    "away": "FC東京",
+    "h": {
+     "rating": 70,
+     "rank": 11,
+     "gf": 1.14,
+     "ga": 1.79,
+     "form": "負分分負勝",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 1,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 5
+     },
+     "cp": {
+      "set": 3,
+      "cross": 4,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 7
+     },
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 1
+     },
+     "news": "横山夢樹がU-21（11/17エジプト戦 先発、カイロ）から帰国。パブロ・サバック、ルーカス・フェルナンデス 出場停止。11/15ルヴァン杯敗退",
+     "natl": 1,
+     "natlFar": false,
+     "natlCond": 0
+    },
+    "a": {
+     "rating": 79,
+     "rank": 1,
+     "gf": 2.36,
+     "ga": 0.57,
+     "form": "勝分勝勝勝",
+     "rest": 5,
+     "load": 0,
+     "played": 14,
+     "league": "J1",
+     "gp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 7
+     },
+     "cp": {
+      "set": 3,
+      "cross": 1,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     },
+     "dist": 400,
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 0,
+      "fw": 1
+     },
+     "news": "FWダニ・ゴメス 出場停止（11/21）。13戦無敗、9試合連続無失点"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     13.99,
+     15.52,
+     70.49
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 3,
+     "aw": 1
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "秋田",
+    "away": "山形",
+    "h": {
+     "rating": 71,
+     "rank": 13,
+     "gf": 1.06,
+     "ga": 1.29,
+     "form": "勝分負勝負",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 11,
+      "cross": 2,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 2
      },
      "cp": {
       "set": 4,
+      "cross": 4,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 6
+     },
+     "inj": {
+      "gk": 0,
+      "df": 1,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "DF岡野洵 負傷（11/17発表）。前節 仙台に0-4"
+    },
+    "a": {
+     "rating": 70,
+     "rank": 16,
+     "gf": 0.88,
+     "ga": 1.06,
+     "form": "負勝勝負負",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 2,
+      "cross": 2,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 2
+     },
+     "cp": {
+      "set": 5,
       "cross": 3,
       "combo": 6,
       "counter": 0,
       "dribble": 1,
-      "long": 1,
-      "mid": 1
-     }
-    },
-    "a": {
-     "rating": 73,
-     "rank": 8,
-     "gf": 1.31,
-     "ga": 0.77,
-     "form": "勝勝勝分分",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J2",
-     "gp": {
-      "set": 7,
-      "cross": 5,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 1,
       "long": 0,
-      "mid": 1
-     },
-     "cp": {
-      "set": 5,
-      "cross": 1,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 2
+      "mid": 3
      },
      "dist": 150
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     41.1,
-     30.36,
-     28.54
-    ],
-    "h2h": {
-     "hw": 2,
-     "d": 0,
-     "aw": 0
-    },
-    "date": "10/31"
-   }
-  ]
- },
- "1670": {
-  "label": "第1670回 toto（11/7・11/8）",
-  "game": 13,
-  "kind": "toto",
-  "matches": [
-   {
-    "home": "清水",
-    "away": "東京V",
-    "h": {
-     "rating": 69,
-     "rank": 13,
-     "gf": 0.77,
-     "ga": 1.69,
-     "form": "勝分負負負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 2,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 2
-     },
-     "cp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 5
-     }
-    },
-    "a": {
-     "rating": 68,
-     "rank": 17,
-     "gf": 0.85,
-     "ga": 1.69,
-     "form": "負負分勝勝",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 4,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 1
-     },
-     "cp": {
-      "set": 3,
-      "cross": 5,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 8
-     },
-     "dist": 100,
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 0
-     },
-     "news": "MF森田晃樹 鎖骨骨折（全治6〜10週）"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     42.43,
-     24.9,
-     32.67
-    ],
-    "h2h": {
-     "hw": 4,
-     "d": 0,
-     "aw": 1
-    },
-    "date": "11/07"
-   },
-   {
-    "home": "横浜FM",
-    "away": "岡山",
-    "h": {
-     "rating": 74,
-     "rank": 8,
-     "gf": 1.54,
-     "ga": 1.08,
-     "form": "分分分分勝",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 5,
-      "cross": 3,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 4,
-      "cross": 2,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 4
-     },
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 0
-     },
-     "news": "MF知念慶 全治6〜8週"
-    },
-    "a": {
-     "rating": 70,
-     "rank": 10,
-     "gf": 1.15,
-     "ga": 1.62,
-     "form": "負負勝負負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 3,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 2,
-      "mid": 3
-     },
-     "cp": {
-      "set": 6,
-      "cross": 1,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 2,
-      "long": 3,
-      "mid": 3
-     },
-     "dist": 550
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     74.4,
-     13.15,
-     12.45
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 0,
-     "aw": 2
-    },
-    "date": "11/07"
-   },
-   {
-    "home": "福岡",
-    "away": "長崎",
-    "h": {
-     "rating": 67,
-     "rank": 20,
-     "gf": 1.0,
-     "ga": 1.85,
-     "form": "勝負負負負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 2,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 4,
-      "cross": 7,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 7
-     },
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 0,
-      "fw": 1
-     },
-     "news": "FW福島和毅 手術"
-    },
-    "a": {
-     "rating": 69,
-     "rank": 15,
-     "gf": 1.23,
-     "ga": 1.62,
-     "form": "分負勝負負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 1,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 2
-     },
-     "cp": {
-      "set": 4,
-      "cross": 5,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 4
-     },
-     "dist": 100
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     25.9,
-     26.55,
-     47.55
+     46.76,
+     26.19,
+     27.05
     ],
     "h2h": {
      "hw": 2,
      "d": 0,
      "aw": 3
     },
-    "date": "11/07"
+    "date": "11/21"
    },
    {
-    "home": "FC東京",
-    "away": "鹿島",
+    "home": "宮崎",
+    "away": "いわき",
     "h": {
-     "rating": 79,
-     "rank": 1,
-     "gf": 2.38,
-     "ga": 0.62,
-     "form": "勝勝分勝勝",
-     "rest": 6,
+     "rating": 75,
+     "rank": 3,
+     "gf": 1.71,
+     "ga": 1.06,
+     "form": "勝勝勝勝勝",
+     "rest": 5,
      "load": 0,
-     "played": 13,
-     "league": "J1",
+     "played": 17,
+     "league": "J2",
      "gp": {
-      "set": 8,
-      "cross": 6,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 7
-     },
-     "cp": {
-      "set": 3,
-      "cross": 1,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 3
-     }
-    },
-    "a": {
-     "rating": 74,
-     "rank": 6,
-     "gf": 2.23,
-     "ga": 1.69,
-     "form": "勝勝分負勝",
-     "rest": 3,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 9,
-      "cross": 6,
+      "set": 7,
+      "cross": 4,
       "combo": 7,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 3,
-      "cross": 6,
-      "combo": 3,
       "counter": 0,
       "dribble": 4,
       "long": 1,
-      "mid": 5
-     },
-     "dist": 100,
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "DFキム・テヒョン骨折で離脱。11/4 ブリーラム戦（タイ）は若手主体で0-0、主力は温存（中2日だが負担は低）"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     48.29,
-     21.67,
-     30.04
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 1,
-     "aw": 4
-    },
-    "date": "11/07"
-   },
-   {
-    "home": "柏",
-    "away": "川崎F",
-    "h": {
-     "rating": 76,
-     "rank": 4,
-     "gf": 2.23,
-     "ga": 1.46,
-     "form": "勝負分勝勝",
-     "rest": 4,
-     "load": 1,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 7,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 7,
-      "long": 1,
-      "mid": 4
-     },
-     "cp": {
-      "set": 2,
-      "cross": 5,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 3
-     },
-     "news": "11/3 ACL 大田に2-0（ホーム）"
-    },
-    "a": {
-     "rating": 74,
-     "rank": 7,
-     "gf": 2.08,
-     "ga": 1.69,
-     "form": "負勝勝勝負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 5,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 2,
-      "long": 2,
       "mid": 6
      },
      "cp": {
-      "set": 7,
-      "cross": 4,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 6
-     },
-     "dist": 50
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     62.56,
-     16.99,
-     20.45
-    ],
-    "h2h": {
-     "hw": 2,
-     "d": 1,
-     "aw": 2
-    },
-    "date": "11/07"
-   },
-   {
-    "home": "名古屋",
-    "away": "京都",
-    "h": {
-     "rating": 70,
-     "rank": 11,
-     "gf": 1.15,
-     "ga": 1.62,
-     "form": "勝勝分分負",
-     "rest": 6,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
       "set": 4,
       "cross": 3,
-      "combo": 5,
+      "combo": 6,
       "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 3
+      "dribble": 1,
+      "long": 2,
+      "mid": 2
      },
-     "cp": {
-      "set": 1,
-      "cross": 3,
-      "combo": 10,
-      "counter": 0,
-      "dribble": 3,
-      "long": 0,
-      "mid": 4
-     }
-    },
-    "a": {
-     "rating": 69,
-     "rank": 14,
-     "gf": 1.31,
-     "ga": 1.77,
-     "form": "負負分分勝",
-     "rest": 4,
-     "load": 2,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 1,
-      "cross": 2,
-      "combo": 10,
-      "counter": 0,
-      "dribble": 0,
-      "long": 1,
-      "mid": 3
-     },
-     "cp": {
-      "set": 6,
-      "cross": 5,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 3,
-      "long": 0,
-      "mid": 8
-     },
-     "dist": 150,
-     "news": "11/3 ACL ハノイで0-0、帰国して中3日"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     50.58,
-     24.45,
-     24.97
-    ],
-    "h2h": {
-     "hw": 1,
-     "d": 2,
-     "aw": 2
-    },
-    "date": "11/07"
-   },
-   {
-    "home": "神戸",
-    "away": "浦和",
-    "h": {
-     "rating": 76,
-     "rank": 5,
-     "gf": 1.62,
-     "ga": 0.92,
-     "form": "負勝負分勝",
-     "rest": 5,
-     "load": 1,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 5,
-      "cross": 7,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 0,
-      "long": 1,
-      "mid": 5
-     },
-     "cp": {
-      "set": 0,
-      "cross": 3,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 3
-     },
-     "news": "11/3 ACL ラーチャブリーに3-2（84分・88分の逆転）"
+     "news": "6連勝・12戦無敗"
     },
     "a": {
      "rating": 72,
-     "rank": 9,
-     "gf": 1.62,
-     "ga": 2.08,
-     "form": "負勝勝勝負",
-     "rest": 7,
+     "rank": 10,
+     "gf": 1.65,
+     "ga": 1.41,
+     "form": "分勝負勝分",
+     "rest": 5,
      "load": 0,
-     "played": 13,
-     "league": "J1",
+     "played": 17,
+     "league": "J2",
      "gp": {
-      "set": 6,
-      "cross": 8,
-      "combo": 3,
+      "set": 9,
+      "cross": 1,
+      "combo": 9,
       "counter": 0,
       "dribble": 0,
       "long": 0,
-      "mid": 4
+      "mid": 9
      },
      "cp": {
-      "set": 3,
-      "cross": 7,
-      "combo": 8,
+      "set": 7,
+      "cross": 9,
+      "combo": 2,
       "counter": 0,
-      "dribble": 3,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "dist": 1050
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     72.42,
+     14.6,
+     12.98
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 0,
+     "aw": 1
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "甲府",
+    "away": "八戸",
+    "h": {
+     "rating": 67,
+     "rank": 20,
+     "gf": 0.71,
+     "ga": 2.06,
+     "form": "分分負負負",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 2,
+      "cross": 4,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 2
+     },
+     "cp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 1,
+      "long": 3,
+      "mid": 6
+     },
+     "news": "3連敗・7戦未勝利"
+    },
+    "a": {
+     "rating": 68,
+     "rank": 18,
+     "gf": 0.76,
+     "ga": 1.65,
+     "form": "負負負負分",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 1,
+      "cross": 1,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 1,
       "long": 0,
       "mid": 6
      },
-     "dist": 450,
+     "cp": {
+      "set": 11,
+      "cross": 2,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 7
+     },
+     "dist": 600,
+     "news": "5戦勝ちなし"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     37.95,
+     32.17,
+     29.88
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "富山",
+    "away": "大分",
+    "h": {
+     "rating": 75,
+     "rank": 6,
+     "gf": 1.82,
+     "ga": 1.06,
+     "form": "負勝勝勝負",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 4,
+      "cross": 9,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
      "inj": {
       "gk": 0,
       "df": 1,
       "mf": 0,
       "fw": 0
      },
-     "news": "DF宮本優太 出場停止"
+     "news": "DF深澤壯太 長期離脱"
     },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     70.15,
-     14.45,
-     15.4
-    ],
-    "h2h": {
-     "hw": 2,
-     "d": 2,
-     "aw": 1
-    },
-    "date": "11/08"
-   },
-   {
-    "home": "G大阪",
-    "away": "C大阪",
-    "h": {
-     "rating": 69,
-     "rank": 16,
-     "gf": 1.08,
-     "ga": 1.62,
-     "form": "負分勝分分",
-     "rest": 4,
-     "load": 2,
-     "played": 13,
-     "league": "J1",
+    "a": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.18,
+     "ga": 1.18,
+     "form": "分負勝負負",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
      "gp": {
-      "set": 3,
-      "cross": 2,
-      "combo": 4,
+      "set": 9,
+      "cross": 5,
+      "combo": 3,
       "counter": 0,
       "dribble": 1,
-      "long": 1,
-      "mid": 3
+      "long": 0,
+      "mid": 2
      },
      "cp": {
-      "set": 6,
-      "cross": 5,
+      "set": 9,
+      "cross": 1,
       "combo": 6,
       "counter": 0,
       "dribble": 1,
       "long": 1,
       "mid": 2
-     },
-     "news": "11/4 ACL 浦項で3-3、中3日"
-    },
-    "a": {
-     "rating": 69,
-     "rank": 12,
-     "gf": 1.0,
-     "ga": 1.77,
-     "form": "分負分分負",
-     "rest": 7,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 2,
-      "cross": 1,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 3
-     },
-     "cp": {
-      "set": 3,
-      "cross": 4,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 6
-     },
-     "dist": 0
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     39.54,
-     29.99,
-     30.47
-    ],
-    "h2h": {
-     "hw": 1,
-     "d": 1,
-     "aw": 3
-    },
-    "date": "11/08"
-   },
-   {
-    "home": "千葉",
-    "away": "水戸",
-    "h": {
-     "rating": 68,
-     "rank": 18,
-     "gf": 1.15,
-     "ga": 1.85,
-     "form": "分分負分勝",
-     "rest": 7,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 5
-     },
-     "cp": {
-      "set": 6,
-      "cross": 3,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 4
-     }
-    },
-    "a": {
-     "rating": 67,
-     "rank": 19,
-     "gf": 0.92,
-     "ga": 1.92,
-     "form": "負負負負負",
-     "rest": 7,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 1,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 4
-     },
-     "cp": {
-      "set": 6,
-      "cross": 6,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 4
-     },
-     "dist": 100,
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "真瀬拓海 出場停止"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     66.79,
-     19.12,
-     14.09
-    ],
-    "h2h": {
-     "hw": 3,
-     "d": 2,
-     "aw": 0
-    },
-    "date": "11/08"
-   },
-   {
-    "home": "町田",
-    "away": "広島",
-    "h": {
-     "rating": 78,
-     "rank": 3,
-     "gf": 2.31,
-     "ga": 0.77,
-     "form": "勝勝勝分分",
-     "rest": 3,
-     "load": 1,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 8,
-      "cross": 7,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 8
-     },
-     "cp": {
-      "set": 3,
-      "cross": 2,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 1
-     },
-     "news": "11/5 ACL2 上海申花に2-1（ホーム）、中2日"
-    },
-    "a": {
-     "rating": 78,
-     "rank": 2,
-     "gf": 2.46,
-     "ga": 0.77,
-     "form": "勝勝負勝勝",
-     "rest": 7,
-     "load": 0,
-     "played": 13,
-     "league": "J1",
-     "gp": {
-      "set": 5,
-      "cross": 6,
-      "combo": 10,
-      "counter": 0,
-      "dribble": 3,
-      "long": 0,
-      "mid": 8
-     },
-     "cp": {
-      "set": 2,
-      "cross": 2,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 0
      },
      "dist": 650,
      "inj": {
       "gk": 0,
-      "df": 0,
-      "mf": 2,
-      "fw": 0
-     },
-     "news": "MF加藤陸次樹・MF川村拓夢が右膝内側側副靱帯損傷"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     32.73,
-     24.92,
-     42.35
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 0,
-     "aw": 4
-    },
-    "date": "11/08"
-   },
-   {
-    "home": "徳島",
-    "away": "宮崎",
-    "h": {
-     "rating": 70,
-     "rank": 15,
-     "gf": 0.73,
-     "ga": 1.0,
-     "form": "分負勝負負",
-     "rest": 4,
-     "load": 0,
-     "played": 15,
-     "league": "J2",
-     "gp": {
-      "set": 4,
-      "cross": 2,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 0,
-      "long": 1,
-      "mid": 1
-     },
-     "cp": {
-      "set": 4,
-      "cross": 3,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 2
-     }
-    },
-    "a": {
-     "rating": 74,
-     "rank": 6,
-     "gf": 1.6,
-     "ga": 1.07,
-     "form": "分勝勝勝勝",
-     "rest": 4,
-     "load": 0,
-     "played": 15,
-     "league": "J2",
-     "gp": {
-      "set": 4,
-      "cross": 2,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 6
-     },
-     "cp": {
-      "set": 4,
-      "cross": 3,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 1
-     },
-     "dist": 400
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     17.11,
-     15.44,
-     67.45
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 0,
-     "aw": 0
-    },
-    "date": "11/07"
-   },
-   {
-    "home": "八戸",
-    "away": "札幌",
-    "h": {
-     "rating": 68,
-     "rank": 17,
-     "gf": 0.73,
-     "ga": 1.67,
-     "form": "分勝負負負",
-     "rest": 5,
-     "load": 0,
-     "played": 15,
-     "league": "J2",
-     "gp": {
-      "set": 1,
-      "cross": 0,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 9,
-      "cross": 2,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 5
-     }
-    },
-    "a": {
-     "rating": 73,
-     "rank": 7,
-     "gf": 1.4,
-     "ga": 1.27,
-     "form": "勝勝勝勝勝",
-     "rest": 5,
-     "load": 0,
-     "played": 15,
-     "league": "J2",
-     "gp": {
-      "set": 4,
-      "cross": 2,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 4,
-      "long": 0,
-      "mid": 1
-     },
-     "cp": {
-      "set": 5,
-      "cross": 5,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 3
-     },
-     "dist": 300
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     10.7,
-     11.92,
-     77.38
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 0,
-     "aw": 0
-    },
-    "date": "11/08"
-   },
-   {
-    "home": "鳥栖",
-    "away": "富山",
-    "h": {
-     "rating": 71,
-     "rank": 12,
-     "gf": 1.0,
-     "ga": 1.13,
-     "form": "勝負勝負勝",
-     "rest": 4,
-     "load": 0,
-     "played": 15,
-     "league": "J2",
-     "gp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 3
-     },
-     "cp": {
-      "set": 5,
-      "cross": 3,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 5
-     }
-    },
-    "a": {
-     "rating": 75,
-     "rank": 2,
-     "gf": 1.8,
-     "ga": 0.93,
-     "form": "分勝負勝勝",
-     "rest": 4,
-     "load": 0,
-     "played": 15,
-     "league": "J2",
-     "gp": {
-      "set": 4,
-      "cross": 8,
-      "combo": 8,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 2
-     },
-     "cp": {
-      "set": 5,
-      "cross": 2,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 4
-     },
-     "dist": 700,
-     "inj": {
-      "gk": 0,
       "df": 1,
       "mf": 0,
       "fw": 0
      },
-     "news": "DF深澤壯太 全治約6か月"
+     "news": "林田滉也 出場停止"
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     27.08,
-     17.95,
-     54.97
+     68.26,
+     18.08,
+     13.66
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 4,
+     "aw": 0
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "鳥栖",
+    "away": "仙台",
+    "h": {
+     "rating": 71,
+     "rank": 11,
+     "gf": 1.06,
+     "ga": 1.18,
+     "form": "勝負勝負勝",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 5
+     }
+    },
+    "a": {
+     "rating": 76,
+     "rank": 1,
+     "gf": 1.88,
+     "ga": 0.88,
+     "form": "負負負勝勝",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 13,
+      "counter": 0,
+      "dribble": 1,
+      "long": 2,
+      "mid": 5
+     },
+     "cp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 0,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 3
+     },
+     "dist": 1100,
+     "news": "前節 秋田に4-0で2連勝中（調子は上向き）。首位だが直近5試合は2勝3敗。前節 秋田に4-0"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     19.86,
+     16.86,
+     63.28
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "11/21"
+   },
+   {
+    "home": "磐田",
+    "away": "大宮",
+    "h": {
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.24,
+     "ga": 1.0,
+     "form": "分勝勝分勝",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 7,
+      "cross": 4,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 8
+     },
+     "cp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 5
+     },
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 1
+     },
+     "news": "MF金子大毅 出場停止、FW渡邉りょう 負傷。8戦無敗（直近8戦中4引き分け）。金子大毅 出場停止。8戦無敗。金子大毅 出場停止"
+    },
+    "a": {
+     "rating": 76,
+     "rank": 2,
+     "gf": 1.88,
+     "ga": 1.12,
+     "form": "分勝勝勝勝",
+     "rest": 5,
+     "load": 0,
+     "played": 17,
+     "league": "J2",
+     "gp": {
+      "set": 7,
+      "cross": 6,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 7
+     },
+     "cp": {
+      "set": 5,
+      "cross": 5,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 1
+     },
+     "dist": 200,
+     "news": "GKグローバーが豪州代表（中東2試合）から帰国。11/14は若林が先発。4連勝で2位",
+     "natl": 1,
+     "natlFar": false,
+     "natlCond": 0
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     25.77,
+     22.88,
+     51.35
     ],
     "h2h": {
      "hw": 2,
      "d": 1,
      "aw": 2
     },
-    "date": "11/07"
+    "date": "11/21"
    }
   ],
-  "note": "対象試合・投票率・対戦成績はtoto公式（11/6 19:54）、順位・得点・失点・直近5試合はJリーグ公式、得点・失点パターンはFootball LAB。ACL：神戸3-2ラーチャブリー（中4日）、柏2-0大田（中4日）、京都0-0ハノイ（ベトナム遠征、負担高）、G大阪3-3浦項（韓国遠征、中3日、負担高）、鹿島0-0ブリーラム（タイ遠征、中2日、負担高）、町田2-1上海申花（中2日）。J2は11/3に試合があり中3日。天候は太平洋側晴れ予報のため補正なし。"
+  "note": "対象試合・投票率・対戦成績はtoto公式（11/20 17:26）、順位・得点・失点・直近5試合はJリーグ公式、得点・失点パターンはFootball LAB。J1はルヴァン杯準々決勝第2戦（11/15）から中5日、代表組は11/17のパラグアイ戦（シンガポール）から帰国。J2は第17節（11/14・15）から中5〜6日。"
  },
  "1672": {
   "label": "第1672回 toto（11/14・11/15）",
@@ -4973,23 +6015,753 @@
    }
   ]
  },
- "1673": {
-  "label": "第1673回 toto（11/21）",
+ "1670": {
+  "label": "第1670回 toto（11/7・11/8）",
   "game": 13,
   "kind": "toto",
   "matches": [
    {
-    "home": "町田",
+    "home": "清水",
+    "away": "東京V",
+    "h": {
+     "rating": 69,
+     "rank": 13,
+     "gf": 0.77,
+     "ga": 1.69,
+     "form": "勝分負負負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 2,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 2
+     },
+     "cp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 5
+     }
+    },
+    "a": {
+     "rating": 68,
+     "rank": 17,
+     "gf": 0.85,
+     "ga": 1.69,
+     "form": "負負分勝勝",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 1,
+      "cross": 4,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 1
+     },
+     "cp": {
+      "set": 3,
+      "cross": 5,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 8
+     },
+     "dist": 100,
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 0
+     },
+     "news": "MF森田晃樹 鎖骨骨折（全治6〜10週）"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     42.43,
+     24.9,
+     32.67
+    ],
+    "h2h": {
+     "hw": 4,
+     "d": 0,
+     "aw": 1
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "横浜FM",
+    "away": "岡山",
+    "h": {
+     "rating": 74,
+     "rank": 8,
+     "gf": 1.54,
+     "ga": 1.08,
+     "form": "分分分分勝",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 0
+     },
+     "news": "MF知念慶 全治6〜8週"
+    },
+    "a": {
+     "rating": 70,
+     "rank": 10,
+     "gf": 1.15,
+     "ga": 1.62,
+     "form": "負負勝負負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 1,
+      "cross": 3,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 2,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 1,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
+      "long": 3,
+      "mid": 3
+     },
+     "dist": 550
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     74.4,
+     13.15,
+     12.45
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 2
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "福岡",
     "away": "長崎",
     "h": {
-     "rating": 77,
-     "rank": 4,
-     "gf": 2.14,
-     "ga": 0.71,
-     "form": "勝勝分分分",
-     "rest": 5,
+     "rating": 67,
+     "rank": 20,
+     "gf": 1.0,
+     "ga": 1.85,
+     "form": "勝負負負負",
+     "rest": 6,
      "load": 0,
-     "played": 14,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 2,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 4,
+      "cross": 7,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 7
+     },
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 0,
+      "fw": 1
+     },
+     "news": "FW福島和毅 手術"
+    },
+    "a": {
+     "rating": 69,
+     "rank": 15,
+     "gf": 1.23,
+     "ga": 1.62,
+     "form": "分負勝負負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 1,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 2
+     },
+     "cp": {
+      "set": 4,
+      "cross": 5,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 4
+     },
+     "dist": 100
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     25.9,
+     26.55,
+     47.55
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "FC東京",
+    "away": "鹿島",
+    "h": {
+     "rating": 79,
+     "rank": 1,
+     "gf": 2.38,
+     "ga": 0.62,
+     "form": "勝勝分勝勝",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 7
+     },
+     "cp": {
+      "set": 3,
+      "cross": 1,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     }
+    },
+    "a": {
+     "rating": 74,
+     "rank": 6,
+     "gf": 2.23,
+     "ga": 1.69,
+     "form": "勝勝分負勝",
+     "rest": 3,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 9,
+      "cross": 6,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 3,
+      "cross": 6,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 5
+     },
+     "dist": 100,
+     "inj": {
+      "gk": 0,
+      "df": 1,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "DFキム・テヒョン骨折で離脱。11/4 ブリーラム戦（タイ）は若手主体で0-0、主力は温存（中2日だが負担は低）"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     48.29,
+     21.67,
+     30.04
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 1,
+     "aw": 4
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "柏",
+    "away": "川崎F",
+    "h": {
+     "rating": 76,
+     "rank": 4,
+     "gf": 2.23,
+     "ga": 1.46,
+     "form": "勝負分勝勝",
+     "rest": 4,
+     "load": 1,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 1,
+      "cross": 7,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 7,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 2,
+      "cross": 5,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 3
+     },
+     "news": "11/3 ACL 大田に2-0（ホーム）"
+    },
+    "a": {
+     "rating": 74,
+     "rank": 7,
+     "gf": 2.08,
+     "ga": 1.69,
+     "form": "負勝勝勝負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 5,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 6
+     },
+     "cp": {
+      "set": 7,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 6
+     },
+     "dist": 50
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     62.56,
+     16.99,
+     20.45
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "名古屋",
+    "away": "京都",
+    "h": {
+     "rating": 70,
+     "rank": 11,
+     "gf": 1.15,
+     "ga": 1.62,
+     "form": "勝勝分分負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     },
+     "cp": {
+      "set": 1,
+      "cross": 3,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 69,
+     "rank": 14,
+     "gf": 1.31,
+     "ga": 1.77,
+     "form": "負負分分勝",
+     "rest": 4,
+     "load": 2,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 1,
+      "cross": 2,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 8
+     },
+     "dist": 150,
+     "news": "11/3 ACL ハノイで0-0、帰国して中3日"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     50.58,
+     24.45,
+     24.97
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 2,
+     "aw": 2
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "神戸",
+    "away": "浦和",
+    "h": {
+     "rating": 76,
+     "rank": 5,
+     "gf": 1.62,
+     "ga": 0.92,
+     "form": "負勝負分勝",
+     "rest": 5,
+     "load": 1,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 5,
+      "cross": 7,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 5
+     },
+     "cp": {
+      "set": 0,
+      "cross": 3,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 3
+     },
+     "news": "11/3 ACL ラーチャブリーに3-2（84分・88分の逆転）"
+    },
+    "a": {
+     "rating": 72,
+     "rank": 9,
+     "gf": 1.62,
+     "ga": 2.08,
+     "form": "負勝勝勝負",
+     "rest": 7,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 6,
+      "cross": 8,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 3,
+      "cross": 7,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 6
+     },
+     "dist": 450,
+     "inj": {
+      "gk": 0,
+      "df": 1,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "DF宮本優太 出場停止"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     70.15,
+     14.45,
+     15.4
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 2,
+     "aw": 1
+    },
+    "date": "11/08"
+   },
+   {
+    "home": "G大阪",
+    "away": "C大阪",
+    "h": {
+     "rating": 69,
+     "rank": 16,
+     "gf": 1.08,
+     "ga": 1.62,
+     "form": "負分勝分分",
+     "rest": 4,
+     "load": 2,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 2,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 2
+     },
+     "news": "11/4 ACL 浦項で3-3、中3日"
+    },
+    "a": {
+     "rating": 69,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.77,
+     "form": "分負分分負",
+     "rest": 7,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 1,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 3,
+      "cross": 4,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 6
+     },
+     "dist": 0
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     39.54,
+     29.99,
+     30.47
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 1,
+     "aw": 3
+    },
+    "date": "11/08"
+   },
+   {
+    "home": "千葉",
+    "away": "水戸",
+    "h": {
+     "rating": 68,
+     "rank": 18,
+     "gf": 1.15,
+     "ga": 1.85,
+     "form": "分分負分勝",
+     "rest": 7,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 5
+     },
+     "cp": {
+      "set": 6,
+      "cross": 3,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 67,
+     "rank": 19,
+     "gf": 0.92,
+     "ga": 1.92,
+     "form": "負負負負負",
+     "rest": 7,
+     "load": 0,
+     "played": 13,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 1,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 6,
+      "cross": 6,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
+     "dist": 100,
+     "inj": {
+      "gk": 0,
+      "df": 1,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "真瀬拓海 出場停止"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     66.79,
+     19.12,
+     14.09
+    ],
+    "h2h": {
+     "hw": 3,
+     "d": 2,
+     "aw": 0
+    },
+    "date": "11/08"
+   },
+   {
+    "home": "町田",
+    "away": "広島",
+    "h": {
+     "rating": 78,
+     "rank": 3,
+     "gf": 2.31,
+     "ga": 0.77,
+     "form": "勝勝勝分分",
+     "rest": 3,
+     "load": 1,
+     "played": 13,
      "league": "J1",
      "gp": {
       "set": 8,
@@ -5009,67 +6781,17 @@
       "long": 1,
       "mid": 1
      },
-     "news": "代表帰り：相馬（11/17パラグアイ戦 先発45分）・小川（同 途中出場30分）はシンガポールから帰国、テテ・イェンギ（豪州代表、ドーハ→アンマン2試合、カタール戦で得点）は中東から帰国直後。代表組（相馬・小川・テテ）が11/17の試合から帰国。11/15ルヴァン杯QFを突破。リーグ6試合連続無失点、直近3試合連続0-0。ルヴァン杯4強",
-     "natl": 3,
-     "natlFar": false,
-     "natlCond": 0
+     "news": "11/5 ACL2 上海申花に2-1（ホーム）、中2日"
     },
     "a": {
-     "rating": 69,
-     "rank": 16,
-     "gf": 1.21,
-     "ga": 1.57,
-     "form": "負勝負負分",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
-     "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 1,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 2
-     },
-     "cp": {
-      "set": 4,
-      "cross": 6,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 4
-     },
-     "dist": 950
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     78.7,
-     12.46,
-     8.84
-    ],
-    "h2h": {
-     "hw": 2,
-     "d": 1,
-     "aw": 2
-    },
-    "date": "11/21"
-   },
-   {
-    "home": "広島",
-    "away": "横浜FM",
-    "h": {
      "rating": 78,
-     "rank": 3,
-     "gf": 2.29,
-     "ga": 0.71,
-     "form": "勝負勝勝分",
-     "rest": 5,
+     "rank": 2,
+     "gf": 2.46,
+     "ga": 0.77,
+     "form": "勝勝負勝勝",
+     "rest": 7,
      "load": 0,
-     "played": 14,
+     "played": 13,
      "league": "J1",
      "gp": {
       "set": 5,
@@ -5089,1004 +6811,1577 @@
       "long": 0,
       "mid": 0
      },
+     "dist": 650,
      "inj": {
       "gk": 0,
       "df": 0,
-      "mf": 1,
-      "fw": 1
+      "mf": 2,
+      "fw": 0
      },
-     "news": "代表帰り：中野就斗（11/14ブラジル戦 先発、11/19練習復帰）。クシニ・イェンギ（豪州、中東2試合）・中島洋太朗（U-21、スペイン・エジプト遠征）は11/20合流で先発は不透明。MF加藤陸次樹・川村拓夢 右膝内側側副靱帯損傷。3試合連続無失点。前節 町田と0-0",
-     "natl": 2,
-     "natlFar": false,
-     "natlCond": 0
+     "news": "MF加藤陸次樹・MF川村拓夢が右膝内側側副靱帯損傷"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     32.73,
+     24.92,
+     42.35
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 4
+    },
+    "date": "11/08"
+   },
+   {
+    "home": "徳島",
+    "away": "宮崎",
+    "h": {
+     "rating": 70,
+     "rank": 15,
+     "gf": 0.73,
+     "ga": 1.0,
+     "form": "分負勝負負",
+     "rest": 4,
+     "load": 0,
+     "played": 15,
+     "league": "J2",
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 1
+     },
+     "cp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 2
+     }
+    },
+    "a": {
+     "rating": 74,
+     "rank": 6,
+     "gf": 1.6,
+     "ga": 1.07,
+     "form": "分勝勝勝勝",
+     "rest": 4,
+     "load": 0,
+     "played": 15,
+     "league": "J2",
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 6
+     },
+     "cp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 1
+     },
+     "dist": 400
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     17.11,
+     15.44,
+     67.45
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/07"
+   },
+   {
+    "home": "八戸",
+    "away": "札幌",
+    "h": {
+     "rating": 68,
+     "rank": 17,
+     "gf": 0.73,
+     "ga": 1.67,
+     "form": "分勝負負負",
+     "rest": 5,
+     "load": 0,
+     "played": 15,
+     "league": "J2",
+     "gp": {
+      "set": 1,
+      "cross": 0,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 9,
+      "cross": 2,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 5
+     }
     },
     "a": {
      "rating": 73,
      "rank": 7,
-     "gf": 1.5,
-     "ga": 1.07,
-     "form": "分分分勝分",
+     "gf": 1.4,
+     "ga": 1.27,
+     "form": "勝勝勝勝勝",
      "rest": 5,
      "load": 0,
-     "played": 14,
-     "league": "J1",
+     "played": 15,
+     "league": "J2",
      "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 4,
+      "long": 0,
+      "mid": 1
+     },
+     "cp": {
       "set": 5,
-      "cross": 3,
-      "combo": 7,
+      "cross": 5,
+      "combo": 6,
       "counter": 0,
       "dribble": 0,
       "long": 0,
-      "mid": 6
+      "mid": 3
+     },
+     "dist": 300
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     10.7,
+     11.92,
+     77.38
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "11/08"
+   },
+   {
+    "home": "鳥栖",
+    "away": "富山",
+    "h": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.13,
+     "form": "勝負勝負勝",
+     "rest": 4,
+     "load": 0,
+     "played": 15,
+     "league": "J2",
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 5
+     }
+    },
+    "a": {
+     "rating": 75,
+     "rank": 2,
+     "gf": 1.8,
+     "ga": 0.93,
+     "form": "分勝負勝勝",
+     "rest": 4,
+     "load": 0,
+     "played": 15,
+     "league": "J2",
+     "gp": {
+      "set": 4,
+      "cross": 8,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 2
      },
      "cp": {
       "set": 5,
       "cross": 2,
-      "combo": 3,
+      "combo": 2,
       "counter": 0,
       "dribble": 1,
       "long": 0,
       "mid": 4
      },
-     "dist": 650,
+     "dist": 700,
      "inj": {
       "gk": 0,
-      "df": 2,
-      "mf": 2,
-      "fw": 1
+      "df": 1,
+      "mf": 0,
+      "fw": 0
      },
-     "news": "三井寺はU-21を負傷辞退し11/15ベンチ入り、天野は11/15に得点。DF諏訪間幸成 出場停止、FW宮市亮 出場停止、MF知念慶・MF山根陸・DF角田涼太朗 負傷。ルヴァン杯2試合を消化、リーグ直近6試合で5引き分け。DF諏訪間幸成 出場停止、FW宮市亮も11/21対象（※他大会での退場）、MF知念慶 離脱。リーグ10戦無敗（引き分けが多い）。ルヴァン杯は鹿島に2連敗"
+     "news": "DF深澤壯太 全治約6か月"
     },
-    "weather": "雨",
+    "weather": "良好",
     "imp": 1,
     "vote": [
-     60.85,
-     19.78,
-     19.37
+     27.08,
+     17.95,
+     54.97
     ],
     "h2h": {
      "hw": 2,
-     "d": 0,
-     "aw": 3
+     "d": 1,
+     "aw": 2
     },
-    "date": "11/21"
-   },
+    "date": "11/07"
+   }
+  ],
+  "note": "対象試合・投票率・対戦成績はtoto公式（11/6 19:54）、順位・得点・失点・直近5試合はJリーグ公式、得点・失点パターンはFootball LAB。ACL：神戸3-2ラーチャブリー（中4日）、柏2-0大田（中4日）、京都0-0ハノイ（ベトナム遠征、負担高）、G大阪3-3浦項（韓国遠征、中3日、負担高）、鹿島0-0ブリーラム（タイ遠征、中2日、負担高）、町田2-1上海申花（中2日）。J2は11/3に試合があり中3日。天候は太平洋側晴れ予報のため補正なし。"
+ },
+ "1668": {
+  "label": "第1668回 toto（10/31・11/1）",
+  "game": 13,
+  "kind": "toto",
+  "note": "対象試合・投票率・対戦成績はtoto公式（10/30 15:09）、順位・得点・失点・直近5試合はJリーグ公式、得点・失点パターンはFootball LAB（10/26・27更新）。ルヴァン杯（10/28）とACL（10/27・28）に出たチームは中2〜3日で、延長・PKまで戦ったチームは負担「高」。",
+  "matches": [
    {
-    "home": "京都",
-    "away": "浦和",
+    "home": "岡山",
+    "away": "FC東京",
     "h": {
-     "rating": 70,
-     "rank": 12,
-     "gf": 1.36,
-     "ga": 1.64,
-     "form": "負分分勝勝",
-     "rest": 5,
+     "rating": 71,
+     "rank": 10,
+     "gf": 1.25,
+     "ga": 1.42,
+     "form": "負負負勝負",
+     "rest": 6,
      "load": 0,
-     "played": 14,
+     "played": 12,
      "league": "J1",
      "gp": {
       "set": 1,
-      "cross": 2,
-      "combo": 11,
+      "cross": 3,
+      "combo": 6,
       "counter": 0,
       "dribble": 0,
       "long": 2,
       "mid": 3
      },
      "cp": {
+      "set": 5,
+      "cross": 1,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 3,
+      "mid": 2
+     }
+    },
+    "a": {
+     "rating": 78,
+     "rank": 2,
+     "gf": 2.25,
+     "ga": 0.67,
+     "form": "勝勝勝分勝",
+     "rest": 6,
+     "load": 0,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 7,
+      "cross": 6,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 3,
+      "cross": 1,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     },
+     "dist": 500
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     14.61,
+     16.17,
+     69.22
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "10/31"
+   },
+   {
+    "home": "水戸",
+    "away": "広島",
+    "h": {
+     "rating": 68,
+     "rank": 17,
+     "gf": 1.0,
+     "ga": 1.83,
+     "form": "負負負負負",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 1,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
       "set": 6,
       "cross": 5,
-      "combo": 1,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 78,
+     "rank": 3,
+     "gf": 2.42,
+     "ga": 0.83,
+     "form": "勝勝勝負勝",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 5,
+      "cross": 5,
+      "combo": 8,
       "counter": 0,
       "dribble": 3,
       "long": 0,
       "mid": 8
      },
-     "news": "DF加藤蓮・トレヴィザン、MF齊藤未月 長期離脱。11/24にACLE浦項戦（中2日）。直近4回の対戦は3引き分け。2連勝（前節 名古屋に2-0）",
+     "cp": {
+      "set": 2,
+      "cross": 2,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 0
+     },
+     "dist": 750
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     10.68,
+     12.19,
+     77.13
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "10/31"
+   },
+   {
+    "home": "神戸",
+    "away": "名古屋",
+    "h": {
+     "rating": 75,
+     "rank": 5,
+     "gf": 1.5,
+     "ga": 0.92,
+     "form": "勝負勝負分",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 5,
+      "cross": 6,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 5
+     },
+     "cp": {
+      "set": 0,
+      "cross": 3,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 3
+     }
+    },
+    "a": {
+     "rating": 70,
+     "rank": 11,
+     "gf": 1.17,
+     "ga": 1.5,
+     "form": "負勝勝分分",
+     "rest": 2,
+     "load": 2,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     },
+     "cp": {
+      "set": 1,
+      "cross": 2,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 4
+     },
+     "dist": 200,
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 0
+     },
+     "news": "MF高嶺朋樹 出場停止"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     65.57,
+     19.42,
+     15.01
+    ],
+    "h2h": {
+     "hw": 3,
+     "d": 2,
+     "aw": 0
+    },
+    "date": "10/31"
+   },
+   {
+    "home": "鹿島",
+    "away": "C大阪",
+    "h": {
+     "rating": 74,
+     "rank": 8,
+     "gf": 2.08,
+     "ga": 1.75,
+     "form": "分勝勝分負",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 7,
+      "cross": 6,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 3,
+      "cross": 5,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 5
+     },
      "inj": {
       "gk": 0,
       "df": 1,
       "mf": 0,
       "fw": 0
-     }
+     },
+     "news": "DFキム・テヒョン 右脛骨近位端骨折（10/29発表）"
     },
     "a": {
-     "rating": 72,
-     "rank": 9,
-     "gf": 1.64,
-     "ga": 2.07,
-     "form": "勝勝勝負分",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
+     "rating": 70,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.58,
+     "form": "分分負分分",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
      "league": "J1",
      "gp": {
-      "set": 7,
-      "cross": 8,
+      "set": 2,
+      "cross": 0,
       "combo": 3,
       "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 5
-     },
-     "cp": {
-      "set": 4,
-      "cross": 7,
-      "combo": 9,
-      "counter": 0,
       "dribble": 3,
-      "long": 0,
-      "mid": 6
-     },
-     "dist": 350,
-     "news": "笹修大がU-21（スペイン・エジプト遠征）から帰国。11/15ルヴァン杯QF突破（C大阪と1-1）",
-     "natl": 1,
-     "natlFar": false,
-     "natlCond": 0
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     28.16,
-     28.27,
-     43.57
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 3,
-     "aw": 2
-    },
-    "date": "11/21"
-   },
-   {
-    "home": "川崎F",
-    "away": "福岡",
-    "h": {
-     "rating": 73,
-     "rank": 8,
-     "gf": 2.0,
-     "ga": 1.71,
-     "form": "勝勝勝負負",
-     "rest": 5,
-     "load": 1,
-     "played": 14,
-     "league": "J1",
-     "gp": {
-      "set": 4,
-      "cross": 5,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 2,
-      "long": 2,
-      "mid": 6
+      "long": 1,
+      "mid": 3
      },
      "cp": {
-      "set": 7,
+      "set": 1,
       "cross": 4,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 2,
-      "long": 0,
-      "mid": 6
-     },
-     "news": "大関友翔がU-21遠征から帰国（控え）。公式戦4連敗、ルヴァン杯2試合で7失点。前節 柏に1-2。11/15ルヴァン杯QF 柏に4-5で敗退。直近5試合1勝4敗。前節 柏に1-2、ルヴァン杯も柏に敗退",
-     "natl": 0,
-     "natlFar": false,
-     "natlCond": 0
-    },
-    "a": {
-     "rating": 67,
-     "rank": 20,
-     "gf": 1.0,
-     "ga": 1.79,
-     "form": "負負負負分",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
-     "league": "J1",
-     "gp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 1,
+      "combo": 7,
       "counter": 0,
       "dribble": 2,
       "long": 0,
       "mid": 5
      },
-     "cp": {
-      "set": 5,
-      "cross": 7,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 7
-     },
-     "dist": 850,
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 0,
-      "fw": 1
-     },
-     "news": "FW福島和毅 手術。城福新監督の初陣（監督交代直後）。前節 長崎と1-1",
-     "newCoach": true
+     "dist": 500
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     77.82,
-     12.07,
-     10.11
+     68.51,
+     18.16,
+     13.33
     ],
     "h2h": {
      "hw": 3,
      "d": 1,
      "aw": 1
     },
-    "date": "11/21"
+    "date": "10/31"
    },
    {
-    "home": "G大阪",
-    "away": "岡山",
+    "home": "柏",
+    "away": "浦和",
     "h": {
-     "rating": 69,
-     "rank": 18,
-     "gf": 1.14,
-     "ga": 1.71,
-     "form": "分勝分分負",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
+     "rating": 76,
+     "rank": 4,
+     "gf": 2.08,
+     "ga": 1.58,
+     "form": "勝勝負分勝",
+     "rest": 3,
+     "load": 2,
+     "played": 12,
      "league": "J1",
      "gp": {
-      "set": 3,
-      "cross": 2,
-      "combo": 4,
+      "set": 1,
+      "cross": 7,
+      "combo": 8,
       "counter": 0,
-      "dribble": 2,
+      "dribble": 6,
       "long": 1,
-      "mid": 4
+      "mid": 2
      },
      "cp": {
-      "set": 7,
+      "set": 2,
       "cross": 5,
-      "combo": 6,
+      "combo": 8,
       "counter": 0,
       "dribble": 1,
-      "long": 1,
-      "mid": 4
-     },
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 1
-     },
-     "news": "イーライ・アダムス（豪州代表で負傷帰国）、ウェルトン（肉離れ）欠場見込み。11/25にACLE（中3日）"
+      "long": 0,
+      "mid": 3
+     }
     },
     "a": {
-     "rating": 70,
-     "rank": 10,
-     "gf": 1.14,
-     "ga": 1.57,
-     "form": "負勝負負分",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.75,
+     "ga": 1.92,
+     "form": "勝負勝勝勝",
+     "rest": 2,
+     "load": 2,
+     "played": 12,
      "league": "J1",
      "gp": {
-      "set": 2,
-      "cross": 3,
-      "combo": 6,
+      "set": 6,
+      "cross": 8,
+      "combo": 3,
       "counter": 0,
       "dribble": 0,
-      "long": 2,
-      "mid": 3
-     },
-     "cp": {
-      "set": 6,
-      "cross": 1,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 2,
-      "long": 3,
+      "long": 0,
       "mid": 4
      },
-     "dist": 150,
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
+     "cp": {
+      "set": 3,
+      "cross": 7,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
      },
-     "news": "鈴木喜丈 出場停止"
+     "dist": 0
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     41.63,
-     29.38,
-     28.99
+     53.16,
+     21.62,
+     25.22
     ],
     "h2h": {
      "hw": 2,
      "d": 1,
      "aw": 2
     },
-    "date": "11/21"
+    "date": "10/31"
    },
    {
-    "home": "東京V",
-    "away": "名古屋",
+    "home": "京都",
+    "away": "清水",
     "h": {
-     "rating": 69,
-     "rank": 14,
-     "gf": 0.86,
-     "ga": 1.57,
-     "form": "負分勝勝勝",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
+     "rating": 68,
+     "rank": 16,
+     "gf": 1.25,
+     "ga": 1.92,
+     "form": "勝負負分分",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
      "league": "J1",
      "gp": {
       "set": 1,
-      "cross": 4,
+      "cross": 2,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 2
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 8
+     },
+     "inj": {
+      "gk": 0,
+      "df": 1,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "DF佐藤響 出場停止（警告累積）"
+    },
+    "a": {
+     "rating": 69,
+     "rank": 13,
+     "gf": 0.83,
+     "ga": 1.67,
+     "form": "勝勝分負負",
+     "rest": 6,
+     "load": 0,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 2,
       "combo": 4,
       "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 2
+     },
+     "cp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 4
+     },
+     "dist": 250
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     40.25,
+     27.93,
+     31.82
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 1,
+     "aw": 3
+    },
+    "date": "10/31"
+   },
+   {
+    "home": "千葉",
+    "away": "福岡",
+    "h": {
+     "rating": 67,
+     "rank": 20,
+     "gf": 1.0,
+     "ga": 2.0,
+     "form": "負分分負分",
+     "rest": 7,
+     "load": 0,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 3,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 67,
+     "rank": 19,
+     "gf": 1.08,
+     "ga": 1.75,
+     "form": "負勝負負負",
+     "rest": 7,
+     "load": 0,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 3,
+      "cross": 2,
+      "combo": 1,
+      "counter": 0,
       "dribble": 2,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 4,
+      "cross": 7,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 5
+     },
+     "dist": 900,
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 0,
+      "fw": 1
+     },
+     "news": "FW福島和毅 負傷で手術"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     39.92,
+     31.47,
+     28.61
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 2,
+     "aw": 2
+    },
+    "date": "11/01"
+   },
+   {
+    "home": "長崎",
+    "away": "東京V",
+    "h": {
+     "rating": 70,
+     "rank": 14,
+     "gf": 1.25,
+     "ga": 1.58,
+     "form": "分分負勝負",
+     "rest": 7,
+     "load": 0,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 0,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 2
+     },
+     "cp": {
+      "set": 4,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 67,
+     "rank": 18,
+     "gf": 0.75,
+     "ga": 1.75,
+     "form": "負負負分勝",
+     "rest": 7,
+     "load": 0,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 1,
+      "cross": 3,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
       "long": 0,
       "mid": 1
      },
      "cp": {
       "set": 3,
-      "cross": 5,
+      "cross": 4,
       "combo": 6,
       "counter": 0,
       "dribble": 0,
       "long": 0,
       "mid": 8
      },
+     "dist": 950,
      "inj": {
       "gk": 0,
       "df": 0,
-      "mf": 0,
+      "mf": 1,
       "fw": 0
      },
-     "news": "森田晃樹は復帰済み（11/7先発）。監督は相馬直樹（10/8就任）。MF森田晃樹 鎖骨骨折。3連勝"
-    },
-    "a": {
-     "rating": 69,
-     "rank": 13,
-     "gf": 1.07,
-     "ga": 1.64,
-     "form": "勝分分負負",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
-     "league": "J1",
-     "gp": {
-      "set": 4,
-      "cross": 3,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 3
-     },
-     "cp": {
-      "set": 1,
-      "cross": 3,
-      "combo": 11,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 4
-     },
-     "dist": 200,
-     "news": "4戦未勝利"
+     "news": "MF森田晃樹 左鎖骨骨折 全治6〜10週"
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     40.21,
-     27.42,
-     32.37
+     52.79,
+     24.92,
+     22.29
     ],
     "h2h": {
      "hw": 2,
      "d": 1,
      "aw": 2
     },
-    "date": "11/21"
+    "date": "11/01"
    },
    {
-    "home": "C大阪",
-    "away": "FC東京",
+    "home": "町田",
+    "away": "G大阪",
     "h": {
-     "rating": 70,
-     "rank": 11,
-     "gf": 1.14,
-     "ga": 1.79,
-     "form": "負分分負勝",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
+     "rating": 78,
+     "rank": 1,
+     "gf": 2.5,
+     "ga": 0.83,
+     "form": "負勝勝勝分",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 8,
+      "cross": 7,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 8
+     },
+     "cp": {
+      "set": 3,
+      "cross": 2,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 1
+     },
+     "news": "10/29 ACL2 上海申花戦（アウェイ1-0勝ち）から中2日、上海から帰国"
+    },
+    "a": {
+     "rating": 69,
+     "rank": 15,
+     "gf": 1.17,
+     "ga": 1.75,
+     "form": "負負分勝分",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
      "league": "J1",
      "gp": {
       "set": 3,
-      "cross": 1,
-      "combo": 3,
+      "cross": 2,
+      "combo": 4,
       "counter": 0,
-      "dribble": 3,
+      "dribble": 1,
       "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 2
+     },
+     "dist": 350,
+     "inj": {
+      "gk": 1,
+      "df": 0,
+      "mf": 0,
+      "fw": 0
+     },
+     "news": "GK一森純 出場停止"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     74.32,
+     13.89,
+     11.79
+    ],
+    "h2h": {
+     "hw": 3,
+     "d": 1,
+     "aw": 0
+    },
+    "date": "11/01"
+   },
+   {
+    "home": "横浜FM",
+    "away": "川崎F",
+    "h": {
+     "rating": 73,
+     "rank": 9,
+     "gf": 1.33,
+     "ga": 1.0,
+     "form": "勝分分分分",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
+     "league": "J1",
+     "gp": {
+      "set": 2,
+      "cross": 3,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
       "mid": 5
      },
      "cp": {
       "set": 3,
-      "cross": 4,
-      "combo": 8,
+      "cross": 2,
+      "combo": 3,
       "counter": 0,
-      "dribble": 3,
+      "dribble": 0,
       "long": 0,
-      "mid": 7
+      "mid": 4
      },
      "inj": {
       "gk": 0,
       "df": 0,
       "mf": 1,
-      "fw": 1
+      "fw": 0
      },
-     "news": "横山夢樹がU-21（11/17エジプト戦 先発、カイロ）から帰国。パブロ・サバック、ルーカス・フェルナンデス 出場停止。11/15ルヴァン杯敗退",
-     "natl": 1,
-     "natlFar": false,
-     "natlCond": 0
+     "news": "MF知念慶 全治6〜8週"
     },
     "a": {
-     "rating": 79,
-     "rank": 1,
-     "gf": 2.36,
-     "ga": 0.57,
-     "form": "勝分勝勝勝",
-     "rest": 5,
-     "load": 0,
-     "played": 14,
+     "rating": 75,
+     "rank": 6,
+     "gf": 2.08,
+     "ga": 1.5,
+     "form": "分負勝勝勝",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
      "league": "J1",
      "gp": {
-      "set": 8,
-      "cross": 6,
+      "set": 2,
+      "cross": 5,
       "combo": 9,
       "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 7
-     },
-     "cp": {
-      "set": 3,
-      "cross": 1,
-      "combo": 1,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 3
-     },
-     "dist": 400,
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 0,
-      "fw": 1
-     },
-     "news": "FWダニ・ゴメス 出場停止（11/21）。13戦無敗、9試合連続無失点"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     13.99,
-     15.52,
-     70.49
-    ],
-    "h2h": {
-     "hw": 1,
-     "d": 3,
-     "aw": 1
-    },
-    "date": "11/21"
-   },
-   {
-    "home": "秋田",
-    "away": "山形",
-    "h": {
-     "rating": 71,
-     "rank": 13,
-     "gf": 1.06,
-     "ga": 1.29,
-     "form": "勝分負勝負",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 11,
-      "cross": 2,
-      "combo": 2,
-      "counter": 0,
-      "dribble": 0,
-      "long": 1,
-      "mid": 2
+      "dribble": 1,
+      "long": 2,
+      "mid": 6
      },
      "cp": {
       "set": 4,
       "cross": 4,
       "combo": 4,
       "counter": 0,
-      "dribble": 2,
-      "long": 2,
+      "dribble": 0,
+      "long": 0,
       "mid": 6
      },
+     "dist": 0
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     27.41,
+     26.89,
+     45.7
+    ],
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "11/01"
+   },
+   {
+    "home": "仙台",
+    "away": "大宮",
+    "h": {
+     "rating": 76,
+     "rank": 1,
+     "gf": 1.69,
+     "ga": 0.85,
+     "form": "勝勝分勝負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J2",
+     "gp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 5,
+      "cross": 2,
+      "combo": 0,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 0
+     }
+    },
+    "a": {
+     "rating": 74,
+     "rank": 6,
+     "gf": 1.77,
+     "ga": 1.23,
+     "form": "分勝負負分",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J2",
+     "gp": {
+      "set": 7,
+      "cross": 1,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 1
+     },
+     "dist": 300,
+     "inj": {
+      "gk": 0,
+      "df": 0,
+      "mf": 1,
+      "fw": 0
+     },
+     "news": "MF加藤玄 出場停止（警告累積）"
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     58.05,
+     21.74,
+     20.21
+    ],
+    "h2h": {
+     "hw": 1,
+     "d": 1,
+     "aw": 3
+    },
+    "date": "10/31"
+   },
+   {
+    "home": "新潟",
+    "away": "富山",
+    "h": {
+     "rating": 74,
+     "rank": 2,
+     "gf": 1.46,
+     "ga": 1.62,
+     "form": "勝分負勝勝",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J2",
+     "gp": {
+      "set": 4,
+      "cross": 7,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 3
+     },
+     "cp": {
+      "set": 5,
+      "cross": 5,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 75,
+     "rank": 3,
+     "gf": 1.77,
+     "ga": 0.92,
+     "form": "勝分分勝負",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J2",
+     "gp": {
+      "set": 3,
+      "cross": 8,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 2
+     },
+     "cp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
+     "dist": 200,
      "inj": {
       "gk": 0,
       "df": 1,
       "mf": 0,
       "fw": 0
      },
-     "news": "DF岡野洵 負傷（11/17発表）。前節 仙台に0-4"
+     "news": "DF深澤壯太 両肩関節唇損傷 全治約6か月"
     },
-    "a": {
-     "rating": 70,
-     "rank": 16,
-     "gf": 0.88,
-     "ga": 1.06,
-     "form": "負勝勝負負",
-     "rest": 5,
+    "weather": "良好",
+    "imp": 1,
+    "vote": [
+     51.2,
+     22.36,
+     26.44
+    ],
+    "h2h": {
+     "hw": 0,
+     "d": 0,
+     "aw": 2
+    },
+    "date": "10/31"
+   },
+   {
+    "home": "宮崎",
+    "away": "大分",
+    "h": {
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.46,
+     "ga": 1.23,
+     "form": "分分分勝勝",
+     "rest": 6,
      "load": 0,
-     "played": 17,
+     "played": 13,
      "league": "J2",
      "gp": {
-      "set": 2,
+      "set": 3,
       "cross": 2,
-      "combo": 7,
+      "combo": 4,
       "counter": 0,
-      "dribble": 1,
+      "dribble": 3,
       "long": 1,
-      "mid": 2
+      "mid": 6
      },
      "cp": {
-      "set": 5,
+      "set": 4,
       "cross": 3,
       "combo": 6,
       "counter": 0,
       "dribble": 1,
+      "long": 1,
+      "mid": 1
+     }
+    },
+    "a": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.31,
+     "ga": 0.77,
+     "form": "勝勝勝分分",
+     "rest": 6,
+     "load": 0,
+     "played": 13,
+     "league": "J2",
+     "gp": {
+      "set": 7,
+      "cross": 5,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
       "long": 0,
-      "mid": 3
+      "mid": 1
+     },
+     "cp": {
+      "set": 5,
+      "cross": 1,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 2
      },
      "dist": 150
     },
     "weather": "良好",
     "imp": 1,
     "vote": [
-     46.76,
-     26.19,
-     27.05
+     41.1,
+     30.36,
+     28.54
     ],
     "h2h": {
      "hw": 2,
      "d": 0,
-     "aw": 3
+     "aw": 0
     },
-    "date": "11/21"
-   },
+    "date": "10/31"
+   }
+  ]
+ },
+ "1666": {
+  "label": "第1666回 totoGOAL3（10/28 ルヴァン杯4回戦）",
+  "game": 3,
+  "kind": "goal3",
+  "note": "ルヴァンカップ1stラウンド4回戦（1発勝負、引き分けは延長→PK。GOAL3は90分の得点）。順位・得点・失点・直近5試合はJリーグ公式（10/25）、得点・失点パターンはFootball LAB（10/22）、投票率はtoto公式（10/25 17:31）。",
+  "matches": [
    {
-    "home": "宮崎",
-    "away": "いわき",
+    "home": "水戸",
+    "away": "C大阪",
     "h": {
-     "rating": 75,
-     "rank": 3,
-     "gf": 1.71,
-     "ga": 1.06,
-     "form": "勝勝勝勝勝",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
+     "rating": 69,
+     "rank": 17,
+     "gf": 1.09,
+     "ga": 1.45,
+     "form": "負負負負負",
+     "rest": 2,
+     "load": 1,
+     "played": 11,
      "gp": {
-      "set": 7,
-      "cross": 4,
-      "combo": 7,
-      "counter": 0,
-      "dribble": 4,
-      "long": 1,
-      "mid": 6
-     },
-     "cp": {
-      "set": 4,
-      "cross": 3,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 2,
-      "mid": 2
-     },
-     "news": "6連勝・12戦無敗"
-    },
-    "a": {
-     "rating": 72,
-     "rank": 10,
-     "gf": 1.65,
-     "ga": 1.41,
-     "form": "分勝負勝分",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 9,
+      "set": 3,
       "cross": 1,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 0,
-      "long": 0,
-      "mid": 9
-     },
-     "cp": {
-      "set": 7,
-      "cross": 9,
       "combo": 2,
       "counter": 0,
       "dribble": 2,
       "long": 0,
       "mid": 4
      },
-     "dist": 1050
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     72.42,
-     14.6,
-     12.98
-    ],
-    "h2h": {
-     "hw": 1,
-     "d": 0,
-     "aw": 1
-    },
-    "date": "11/21"
-   },
-   {
-    "home": "甲府",
-    "away": "八戸",
-    "h": {
-     "rating": 67,
-     "rank": 20,
-     "gf": 0.71,
-     "ga": 2.06,
-     "form": "分分負負負",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 2,
-      "cross": 4,
-      "combo": 3,
+     "cp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 6,
       "counter": 0,
       "dribble": 0,
-      "long": 1,
-      "mid": 2
-     },
-     "cp": {
-      "set": 8,
-      "cross": 6,
-      "combo": 11,
-      "counter": 0,
-      "dribble": 1,
-      "long": 3,
-      "mid": 6
-     },
-     "news": "3連敗・7戦未勝利"
-    },
-    "a": {
-     "rating": 68,
-     "rank": 18,
-     "gf": 0.76,
-     "ga": 1.65,
-     "form": "負負負負分",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 1,
-      "cross": 1,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 1,
       "long": 0,
-      "mid": 6
-     },
-     "cp": {
-      "set": 11,
-      "cross": 2,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 7
-     },
-     "dist": 600,
-     "news": "5戦勝ちなし"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     37.95,
-     32.17,
-     29.88
-    ],
-    "h2h": {
-     "hw": 0,
-     "d": 0,
-     "aw": 0
-    },
-    "date": "11/21"
-   },
-   {
-    "home": "富山",
-    "away": "大分",
-    "h": {
-     "rating": 75,
-     "rank": 6,
-     "gf": 1.82,
-     "ga": 1.06,
-     "form": "負勝勝勝負",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 4,
-      "cross": 9,
-      "combo": 10,
-      "counter": 0,
-      "dribble": 4,
-      "long": 1,
       "mid": 3
-     },
-     "cp": {
-      "set": 5,
-      "cross": 3,
-      "combo": 5,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 4
-     },
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "DF深澤壯太 長期離脱"
-    },
-    "a": {
-     "rating": 71,
-     "rank": 12,
-     "gf": 1.18,
-     "ga": 1.18,
-     "form": "分負勝負負",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 9,
-      "cross": 5,
-      "combo": 3,
-      "counter": 0,
-      "dribble": 1,
-      "long": 0,
-      "mid": 2
-     },
-     "cp": {
-      "set": 9,
-      "cross": 1,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 2
-     },
-     "dist": 650,
-     "inj": {
-      "gk": 0,
-      "df": 1,
-      "mf": 0,
-      "fw": 0
-     },
-     "news": "林田滉也 出場停止"
-    },
-    "weather": "良好",
-    "imp": 1,
-    "vote": [
-     68.26,
-     18.08,
-     13.66
-    ],
-    "h2h": {
-     "hw": 1,
-     "d": 4,
-     "aw": 0
-    },
-    "date": "11/21"
-   },
-   {
-    "home": "鳥栖",
-    "away": "仙台",
-    "h": {
-     "rating": 71,
-     "rank": 11,
-     "gf": 1.06,
-     "ga": 1.18,
-     "form": "勝負勝負勝",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 3,
-      "cross": 3,
-      "combo": 6,
-      "counter": 0,
-      "dribble": 1,
-      "long": 1,
-      "mid": 4
-     },
-     "cp": {
-      "set": 5,
-      "cross": 3,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 5
      }
     },
     "a": {
-     "rating": 76,
-     "rank": 1,
-     "gf": 1.88,
-     "ga": 0.88,
-     "form": "負負負勝勝",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
+     "rating": 70,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.58,
+     "form": "負分分負分",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
      "gp": {
-      "set": 6,
-      "cross": 5,
-      "combo": 13,
+      "set": 1,
+      "cross": 0,
+      "combo": 3,
       "counter": 0,
-      "dribble": 1,
-      "long": 2,
-      "mid": 5
-     },
-     "cp": {
-      "set": 5,
-      "cross": 3,
-      "combo": 0,
-      "counter": 0,
-      "dribble": 3,
+      "dribble": 2,
       "long": 1,
       "mid": 3
      },
-     "dist": 1100,
-     "news": "前節 秋田に4-0で2連勝中（調子は上向き）。首位だが直近5試合は2勝3敗。前節 秋田に4-0"
+     "cp": {
+      "set": 1,
+      "cross": 4,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 5
+     },
+     "dist": 500
     },
     "weather": "良好",
     "imp": 1,
-    "vote": [
-     19.86,
-     16.86,
-     63.28
-    ],
-    "h2h": {
-     "hw": 2,
-     "d": 0,
-     "aw": 3
+    "vote": {
+     "h": [
+      30.76,
+      36.0,
+      19.58,
+      13.66
+     ],
+     "a": [
+      20.0,
+      32.43,
+      29.83,
+      17.74
+     ]
     },
-    "date": "11/21"
+    "avg5": [
+     1.8,
+     1.6
+    ]
    },
    {
-    "home": "磐田",
-    "away": "大宮",
+    "home": "横浜FM",
+    "away": "広島",
     "h": {
      "rating": 73,
-     "rank": 7,
-     "gf": 1.24,
+     "rank": 9,
+     "gf": 1.33,
      "ga": 1.0,
-     "form": "分勝勝分勝",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
+     "form": "分勝分分分",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
      "gp": {
-      "set": 7,
-      "cross": 4,
-      "combo": 2,
+      "set": 2,
+      "cross": 3,
+      "combo": 5,
       "counter": 0,
       "dribble": 0,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 2,
+      "cross": 2,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 78,
+     "rank": 2,
+     "gf": 2.42,
+     "ga": 0.83,
+     "form": "勝勝勝負勝",
+     "rest": 3,
+     "load": 1,
+     "played": 12,
+     "gp": {
+      "set": 5,
+      "cross": 4,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
       "long": 0,
       "mid": 8
      },
      "cp": {
-      "set": 4,
-      "cross": 3,
-      "combo": 5,
+      "set": 2,
+      "cross": 2,
+      "combo": 6,
       "counter": 0,
       "dribble": 0,
       "long": 0,
-      "mid": 5
+      "mid": 0
      },
-     "inj": {
-      "gk": 0,
-      "df": 0,
-      "mf": 1,
-      "fw": 1
-     },
-     "news": "MF金子大毅 出場停止、FW渡邉りょう 負傷。8戦無敗（直近8戦中4引き分け）。金子大毅 出場停止。8戦無敗。金子大毅 出場停止"
-    },
-    "a": {
-     "rating": 76,
-     "rank": 2,
-     "gf": 1.88,
-     "ga": 1.12,
-     "form": "分勝勝勝勝",
-     "rest": 5,
-     "load": 0,
-     "played": 17,
-     "league": "J2",
-     "gp": {
-      "set": 7,
-      "cross": 6,
-      "combo": 9,
-      "counter": 0,
-      "dribble": 2,
-      "long": 1,
-      "mid": 7
-     },
-     "cp": {
-      "set": 5,
-      "cross": 5,
-      "combo": 4,
-      "counter": 0,
-      "dribble": 3,
-      "long": 1,
-      "mid": 1
-     },
-     "dist": 200,
-     "news": "GKグローバーが豪州代表（中東2試合）から帰国。11/14は若林が先発。4連勝で2位",
-     "natl": 1,
-     "natlFar": false,
-     "natlCond": 0
+     "dist": 650
     },
     "weather": "良好",
     "imp": 1,
-    "vote": [
-     25.77,
-     22.88,
-     51.35
-    ],
-    "h2h": {
-     "hw": 2,
-     "d": 1,
-     "aw": 2
+    "vote": {
+     "h": [
+      24.66,
+      34.29,
+      25.88,
+      15.17
+     ],
+     "a": [
+      17.83,
+      29.42,
+      30.85,
+      21.9
+     ]
     },
-    "date": "11/21"
+    "avg5": [
+     1.2,
+     2.0
+    ]
+   },
+   {
+    "home": "名古屋",
+    "away": "浦和",
+    "h": {
+     "rating": 70,
+     "rank": 11,
+     "gf": 1.17,
+     "ga": 1.5,
+     "form": "負負勝勝分",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 3
+     },
+     "cp": {
+      "set": 1,
+      "cross": 2,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 4
+     }
+    },
+    "a": {
+     "rating": 73,
+     "rank": 6,
+     "gf": 1.75,
+     "ga": 1.92,
+     "form": "負勝負勝勝",
+     "rest": 2,
+     "load": 1,
+     "played": 12,
+     "gp": {
+      "set": 6,
+      "cross": 8,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 3,
+      "cross": 7,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "dist": 250
+    },
+    "weather": "良好",
+    "imp": 1,
+    "vote": {
+     "h": [
+      20.53,
+      32.46,
+      28.43,
+      18.58
+     ],
+     "a": [
+      21.52,
+      33.46,
+      27.65,
+      17.37
+     ]
+    },
+    "avg5": [
+     2.4,
+     2.2
+    ]
    }
-  ],
-  "note": "対象試合・投票率・対戦成績はtoto公式（11/20 17:26）、順位・得点・失点・直近5試合はJリーグ公式、得点・失点パターンはFootball LAB。J1はルヴァン杯準々決勝第2戦（11/15）から中5日、代表組は11/17のパラグアイ戦（シンガポール）から帰国。J2は第17節（11/14・15）から中5〜6日。"
+  ]
  }
 };
   function loadRound(id) {
@@ -6099,7 +8394,7 @@
       m.home = x.home; m.away = x.away;
       for (const side of ["h", "a"]) {
         const src = x[side], t = m.f[side];
-        ["rating", "rank", "form", "rest", "load", "played", "league", "rotated", "newCoach", "natl", "natlFar", "natlCond"].forEach(k => { if (src[k] != null) t[k] = src[k]; });
+        ["rating", "rank", "form", "rest", "load", "played", "league", "rotated", "newCoach", "natl", "natlFar", "natlCond", "venue", "shortRec", "normalRec"].forEach(k => { if (src[k] != null) t[k] = src[k]; });
         if (src.gf != null) t.gf = String(src.gf);
         if (src.ga != null) t.ga = String(src.ga);
         if (src.dist != null) t.dist = src.dist;
@@ -6134,9 +8429,9 @@
   $("refList").innerHTML = Object.keys(REFEREES).map(n => `<option value="${esc(n)}">`).join("");
   ensureMatches();
   // 初回、または以前の版で自動表示したサンプルが残っていて、まだ結果の履歴もない場合は最新の対象試合に置き換える
-  if (!saved) loadRound("1673");
-  else if (!["1665", "1666", "1668", "1670", "1671", "1672", "1673"].includes(state.sampleId) && !state.history.length) {
-    loadRound("1673");
+  if (!saved) loadRound("1676");
+  else if (!["1665", "1666", "1668", "1670", "1671", "1672", "1673", "1674", "1675", "1676"].includes(state.sampleId) && !state.history.length) {
+    loadRound("1676");
     $("msg").textContent = "以前のサンプルを最新の対象試合に置き換えました。" + $("msg").textContent;
   } else render();
 })();
