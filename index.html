@@ -123,6 +123,8 @@
   .wgrid input { width: 100%; }
   .wgrid label.changed { color: var(--accent); }
   .fx-out b { font-variant-numeric: tabular-nums; }
+  .upset { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #fff3cd; color: #8a5a00; font-size: .75rem; border: 1px solid #f0d58c; }
+  .odds3 input { width: 64px; margin-left: 4px; }
   .contrib { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .contrib span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: .78rem; }
   .contrib .pos { color: var(--home); } .contrib .neg { color: var(--away); }
@@ -173,7 +175,7 @@
       <label>1口の金額（円）
         <input type="number" id="unit" min="100" step="100" value="100">
       </label>
-      <label>投票率の反映度（%）
+      <label>投票率・市場オッズの反映度（%）
         <input type="number" id="voteW" min="0" max="100" step="10" value="30">
       </label>
       <label>リーグ平均得点（1チーム1試合）
@@ -183,6 +185,7 @@
     <div class="row" style="margin-top:12px">
       <label class="chk" style="align-self:center"><input type="checkbox" id="j2Double" checked>J2の試合はダブル優先</label>
       <label class="chk" style="align-self:center"><input type="checkbox" id="drawFocus" checked>引き分けを厚く（1節3〜4引き分け想定）</label>
+      <label class="chk" style="align-self:center"><input type="checkbox" id="upsetGuard" checked>⚠波乱注意の試合はダブル以上</label>
       <button id="btnModelAll">全試合を要素から計算</button>
       <button id="btnOptimize" class="primary">最適化して予想</button>
       <button id="btnRandom">確率ランダム（シングル）</button>
@@ -216,7 +219,7 @@
         <li><b>引き分けの分析</b>：期待総得点の少なさ、力の拮抗、両チームの得点・失点の少なさ、終盤の点の動きやすさ、過去の対戦の引き分け率、天候から、引き分けになりやすい理由を表示します。</li>
         <li><b>主審</b>：主審名を入れると、今季の担当試合でのホーム勝ち・引き分け・アウェイ勝ちの割合と平均総得点をリーグ平均（ホーム44%・引き分け26%・アウェイ30%、2.76点）と比べて反映します。試合数が少ない主審ほど効きを弱めます。</li>
         <li><b>試合環境</b>：ホームアドバンテージ（J1は約1.07倍、J2は約1.16倍。今季のtoto対象195試合の実績＝ホーム勝ち44%・引き分け20%・アウェイ勝ち36%に合わせた値）、過去の対戦成績、天候・ピッチ（雨やピッチ不良は得点が減り、ポゼッションが不利・ロングボールが有利など）、審判の傾向。</li>
-        <li><b>投票率の反映</b>：toto公式の投票率を、モデルの確率に「反映度」（初期値30%）の割合で混ぜます。払戻金を狙う使い方ではなく、予測の精度を上げるための材料です（3回38試合の検証で、投票率はモデルよりわずかに予測精度が高く、30%混ぜると最も良かった）。0%にすれば使いません。</li>
+        <li><b>投票率・市場オッズの反映</b>：試合に市場オッズ（ブックメーカーの1／X／2）が入っていればその含意確率を、なければtoto公式の投票率を、モデルの確率に「反映度」（初期値30%）の割合で混ぜます。1676回までの検証でJ1の投票率1位は的中5割、J1アウェイ本命は3割以下で、市場オッズの方が慎重でした。払戻金を狙う使い方ではなく、予測の精度を上げるための材料です（3回38試合の検証で、投票率はモデルよりわずかに予測精度が高く、30%混ぜると最も良かった）。0%にすれば使いません。</li>
         <li><b>引き分けを厚く</b>：今季のリーグ戦は1節あたり引き分けがJ1で2つ、J2で3つ出ています。買い目を決めるときだけ引き分けの確率を1.35倍に見て、引き分けを含むダブル・トリプルが選ばれやすくします（表示する確率は変えません）。</li>
         <li><b>J2はダブル優先</b>：買い目を決めるとき、J2の試合の確率を均等寄りにならしてダブルが回りやすくします（表示する確率は変えません）。今季のJ2は順位差が小さく、上位のホームでも負けるため、本命単独の的中率がJ1より低いことへの対策です。</li>
         <li>各要素の重みは「4. 過去の結果で重みを調整」で、記録した実際の結果に合わせて自動調整できます。</li>
@@ -626,15 +629,56 @@
   }
 
   // 最終確率：モデルに、公式の投票率を「反映度」の割合で混ぜる（3回38試合の検証では投票率の予測精度がモデルよりわずかに高く、混ぜると少し改善した）
-  function finalProbs(f, vote) {
+  function marketProbs(odds) {
+    if (!Array.isArray(odds) || odds.length < 3) return null;
+    const o = odds.map(Number);
+    if (o.some(x => !(x > 1))) return null;
+    const inv = o.map(x => 1 / x), s = inv[0] + inv[1] + inv[2];
+    return inv.map(x => x / s);
+  }
+  // 最終確率：モデルに、市場オッズ（あれば）または公式の投票率を「反映度」の割合で混ぜる。
+  // 1676回までの検証では J1 の投票率1位は的中5割、J1アウェイ本命は3割以下で、投票率よりブックメーカーの値付けの方が慎重だった
+  function finalProbs(f, vote, odds) {
     const r = model(f);
     let p = r.probs;
     const w = clamp(Number(state.voteW ?? 0.3), 0, 1);
-    if (vote && !vote.h && w > 0) {
+    const market = marketProbs(odds);
+    let used = "";
+    if (market && w > 0) { p = p.map((x, k) => (1 - w) * x + w * market[k]); used = "odds"; }
+    else if (vote && !vote.h && w > 0) {
       const s = vote[0] + vote[1] + vote[2];
-      if (s > 0) p = p.map((x, k) => (1 - w) * x + w * vote[k] / s);
+      if (s > 0) { p = p.map((x, k) => (1 - w) * x + w * vote[k] / s); used = "vote"; }
     }
-    return { ...r, final: p, pct: roundPct(p), voteW: vote && !vote.h ? w : 0 };
+    return { ...r, final: p, pct: roundPct(p), market, voteW: used === "vote" ? w : 0, oddsW: used === "odds" ? w : 0 };
+  }
+
+  // 波乱注意フラグ：1676回までの実績で本命が崩れやすかった条件。該当試合は買い目でダブル以上にする
+  function drawRate(t) {
+    const v = x => (String(x || "").match(/\d+/g) || []).slice(0, 3).map(Number);
+    const a = v(t.shortRec), b = v(t.normalRec);
+    const n = a.concat(b).reduce((x, y) => x + y, 0), d = (a[1] || 0) + (b[1] || 0);
+    return n >= 6 ? d / n : null;
+  }
+  function upsetFlags(m, r) {
+    const f = m.f, flags = [];
+    const p = r.final || r.probs, fav = p.indexOf(Math.max(...p));
+    const isJ1 = f.h.league === "J1" || f.a.league === "J1";
+    if (isJ1 && fav === 2) flags.push("J1アウェイ本命（今季の的中3割以下）");
+    [[m.home, f.h], [m.away, f.a]].forEach(([n, t]) => {
+      if (Number(t.rest) <= 3 && Number(t.dist) >= 1000 && !t.rotated) flags.push(`${n}が海外遠征から中${t.rest}日`);
+    });
+    const sig = [], dh = drawRate(f.h), da = drawRate(f.a);
+    if (dh != null && dh >= 0.35) sig.push(`${m.home}の引分率${Math.round(dh * 100)}%`);
+    if (da != null && da >= 0.35) sig.push(`${m.away}の引分率${Math.round(da * 100)}%`);
+    if (r.probs[1] >= 0.26) sig.push("モデルの引分確率26%以上");
+    const h2 = f.h2h || {}, hn = (h2.hw || 0) + (h2.d || 0) + (h2.aw || 0);
+    if (hn >= 3 && h2.d / hn >= 0.4) sig.push("直接対決で引分が多い");
+    if (sig.length >= 2) flags.push(`引分材料${sig.length}つ（${sig.join("・")}）`);
+    if (r.market) {
+      const mf = r.market.indexOf(Math.max(...r.market)), gap = Math.abs(r.probs[fav] - r.market[fav]);
+      if (mf !== fav || gap >= 0.10) flags.push(`市場オッズと不一致（市場 ${r.market.map(x => Math.round(x * 100)).join("/")}）`);
+    }
+    return flags;
   }
 
   // 合計がちょうど 100 になるように整数 % へ丸める
@@ -645,7 +689,7 @@
     return fl;
   }
 
-  function applyModel(m) { m.p = finalProbs(m.f, m.vote).pct; }
+  function applyModel(m) { m.p = finalProbs(m.f, m.vote, m.odds).pct; }
 
   // ---- 履歴による重みの調整 ----
   function evalHistory(W) {
@@ -710,6 +754,7 @@
     $("voteW").value = Math.round((state.voteW ?? 0.3) * 100);
     $("j2Double").checked = state.j2Double !== false;
     $("drawFocus").checked = state.drawFocus !== false;
+    $("upsetGuard").checked = state.upsetGuard !== false;
     if ($("roundSelect").querySelector(`option[value="${state.sampleId}"]`)) $("roundSelect").value = state.sampleId || "";
     renderCalib();
     const tb = $("tbody");
@@ -730,7 +775,7 @@
             `<button class="pick${m.pick[k] ? " on" : ""}" data-o="${o}" data-k="${k}" title="${(pr[k] * 100).toFixed(1)}%">${o}</button>`).join("")}</div>
           <div class="bar">${pr.map(x => `<span style="width:${x * 100}%"></span>`).join("")}</div>
           ${Math.round(raw) !== 100 ? `<div class="sumwarn">合計 ${raw}%</div>` : ""}
-          <button class="fxbtn${m.open ? " on" : ""}">⚙ 要素</button>${resultBadge(m)}
+          <button class="fxbtn${m.open ? " on" : ""}">⚙ 要素</button>${resultBadge(m)}${(() => { const fl = upsetFlags(m, finalProbs(m.f, m.vote, m.odds)); return fl.length ? `<span class="upset" title="${esc(fl.join(" / "))}">⚠波乱注意</span>` : ""; })()}
         </td>`;
       tr.querySelector(".fxbtn").addEventListener("click", () => { m.open = !m.open; save(); render(); });
       tr.querySelectorAll("input[data-f]").forEach(inp =>
@@ -762,7 +807,7 @@
     const tr = document.createElement("tr");
     tr.className = "factors";
     tr.hidden = !m.open;
-    const r = finalProbs(m.f, m.vote);
+    const r = finalProbs(m.f, m.vote, m.odds);
     const da = drawAnalysis(m.f, r);
     const sign = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2);
     const opt = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${String(cur) === String(v) ? " selected" : ""}>${esc(l)}</option>`).join("");
@@ -837,10 +882,13 @@
       </div>
       <div class="fx-adj">
         <label>実際の結果（試合後）<select data-m="result">${opt([["", "未入力"]].concat(OUT.map((o, k) => [k, o])), m.f.result)}</select></label>
+        <label>市場オッズ 1／X／2（任意）<span class="odds3">${[0, 1, 2].map(k => `<input type="number" min="1" step="0.01" data-odds="${k}" value="${m.odds && m.odds[k] ? m.odds[k] : ""}" placeholder="${["1", "X", "2"][k]}">`).join("")}</span></label>
       </div>
       <div class="fx-out">
         ${[m.f.h, m.f.a].some(t => t.news) ? `<div class="note">${[[m.home, m.f.h], [m.away, m.f.a]].filter(([, t]) => t.news).map(([n, t]) => `【${esc(n)}】${esc(t.news)}`).join("　")}</div>` : ""}
         ${m.vote && !m.vote.h ? `投票率 1: <b>${m.vote[0]}%</b>　0: <b>${m.vote[1]}%</b>　2: <b>${m.vote[2]}%</b>${r.voteW ? `（反映度 ${Math.round(r.voteW * 100)}%で混合）` : ""}<br>` : ""}
+        ${r.market ? `市場オッズ 1: <b>${pc(r.market[0])}</b>　0: <b>${pc(r.market[1])}</b>　2: <b>${pc(r.market[2])}</b>${r.oddsW ? `（反映度 ${Math.round(r.oddsW * 100)}%で混合、投票率は未使用）` : ""}<br>` : ""}
+        ${(() => { const fl = upsetFlags(m, r); return fl.length ? `<div class="draw">波乱注意：${fl.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""; })()}
         期待得点 <b>${r.lh.toFixed(2)} − ${r.la.toFixed(2)}</b> ／ 最も可能性が高いスコア <b>${r.score}</b><br>
         モデル 1: <b>${pc(r.probs[0])}</b>　0: <b>${pc(r.probs[1])}</b>　2: <b>${pc(r.probs[2])}</b>
         ${patternText(m, r)}
@@ -852,6 +900,10 @@
       </div>
     </td>`;
     const update = () => { applyModel(m); save(); render(); };
+    tr.querySelectorAll("[data-odds]").forEach(el => el.addEventListener("change", () => {
+      const o = (m.odds || ["", "", ""]).slice(); o[Number(el.dataset.odds)] = Number(el.value) || "";
+      m.odds = o.some(x => x) ? o : undefined; update();
+    }));
     tr.querySelectorAll("[data-h]").forEach(el => el.addEventListener("change", () => {
       m.f.h2h[el.dataset.h] = Math.max(0, Math.floor(Number(el.value) || 0)); update();
     }));
@@ -1003,15 +1055,32 @@
       // 今季のリーグ戦は1節あたり引き分け2〜4試合。買い目を決めるときだけ引き分けを1.35倍に見て、
       // 引き分けを含むダブル・トリプルが選ばれやすくする（表示する確率は変えない）
       if (state.drawFocus !== false) { const d = pr[1] * 1.35, k = (1 - d) / (pr[0] + pr[2]); pr = [pr[0] * k, d, pr[2] * k]; }
-      return [0, 1, 2].sort((a, b) => pr[b] - pr[a]).map(k => ({ k, p: pr[k] }));
+      // 単独で買うときは素の確率が最大の目（引き分け強調や J2 ならしは2つ目以降の候補にだけ効かせる）
+      const raw = probs(m), fav = raw.indexOf(Math.max(...raw));
+      const rest = [0, 1, 2].filter(k => k !== fav).sort((a, b) => pr[b] - pr[a]);
+      return [fav].concat(rest).map(k => ({ k, p: pr[k] }));
     });
+    // 波乱注意の試合は最低ダブル。予算に収まらないときは本命確率の高い試合から単独に戻す
+    // J1アウェイ本命は外れたとき引分と ホーム勝ちが同じくらい出ている（投票率1位ベースで 的中3・引分6・ホーム勝ち6）のでトリプル
+    const minLv = state.matches.map(m => {
+      if (state.upsetGuard === false) return 1;
+      const fl = upsetFlags(m, finalProbs(m.f, m.vote, m.odds));
+      return fl.some(x => x.startsWith("J1アウェイ本命")) ? 3 : fl.length ? 2 : 1;
+    });
+    const favP = state.matches.map(m => Math.max(...probs(m)));
+    while (minLv.reduce((a, b) => a * b, 1) > maxLines) {
+      // まずトリプルをダブルに落とし、それでも収まらなければ本命確率の高い試合から単独に戻す
+      const top = Math.max(...minLv);
+      let j = -1; minLv.forEach((lv, i) => { if (lv === top && lv > 1 && (j < 0 || favP[i] > favP[j])) j = i; });
+      if (j < 0) break; minLv[j] -= 1;
+    }
     // dp: 口数 -> { lp: log(的中確率), levels: 各試合の選択数 }
     let dp = new Map([[1, { lp: 0, levels: [] }]]);
-    order.forEach(o => {
+    order.forEach((o, i) => {
       const cum = [o[0].p, o[0].p + o[1].p, 1];
       const nd = new Map();
       dp.forEach((v, lines) => {
-        for (let lv = 1; lv <= 3; lv++) {
+        for (let lv = minLv[i]; lv <= 3; lv++) {
           const nl = lines * lv;
           if (nl > maxLines) break;
           const lp = v.lp + Math.log(Math.max(cum[lv - 1], 1e-12));
@@ -1079,6 +1148,7 @@
   $("btnOptimize").addEventListener("click", optimize);
   $("j2Double").addEventListener("change", e => { state.j2Double = e.target.checked; save(); optimize(); });
   $("drawFocus").addEventListener("change", e => { state.drawFocus = e.target.checked; save(); optimize(); });
+  $("upsetGuard").addEventListener("change", e => { state.upsetGuard = e.target.checked; save(); optimize(); });
   $("voteW").addEventListener("change", e => {
     state.voteW = clamp((Number(e.target.value) || 0) / 100, 0, 1); state.matches.forEach(applyModel); save(); render();
   });
@@ -1282,6 +1352,1197 @@
 
   // 公式サイト・Football LAB から取得した回ごとのデータ
   const ROUNDS = {
+ "1679": {
+  "label": "第1679回 toto（12/12・13）",
+  "game": 13,
+  "kind": "toto",
+  "matches": [
+   {
+    "home": "C大阪",
+    "away": "町田",
+    "h": {
+     "rating": 69,
+     "rank": 16,
+     "gf": 1.11,
+     "ga": 1.94,
+     "form": "分負分負分",
+     "played": 18,
+     "league": "J1",
+     "venue": "3-4-2",
+     "shortRec": "3-5-4",
+     "normalRec": "3-3-4",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 6,
+      "cross": 2,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 2
+     },
+     "cp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 7
+     },
+     "lateGF": 3,
+     "lateGA": 2
+    },
+    "a": {
+     "rating": 77,
+     "rank": 3,
+     "gf": 2.06,
+     "ga": 0.71,
+     "form": "勝分分勝分",
+     "played": 17,
+     "league": "J1",
+     "venue": "5-2-0",
+     "shortRec": "8-5-1",
+     "normalRec": "6-3-1",
+     "rest": 5,
+     "load": 0,
+     "dist": 370,
+     "gp": {
+      "set": 9,
+      "cross": 9,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 8
+     },
+     "cp": {
+      "set": 3,
+      "cross": 2,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 1,
+      "long": 2,
+      "mid": 2
+     },
+     "lateGF": 4,
+     "lateGA": 1
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 0,
+     "d": 2,
+     "aw": 3
+    },
+    "date": "12/12",
+    "vote": [
+     12.21,
+     19.39,
+     68.4
+    ],
+    "odds": [
+     3.94,
+     3.61,
+     1.87
+    ]
+   },
+   {
+    "home": "京都",
+    "away": "千葉",
+    "h": {
+     "rating": 71,
+     "rank": 11,
+     "gf": 1.47,
+     "ga": 1.53,
+     "form": "勝勝勝勝負",
+     "played": 17,
+     "league": "J1",
+     "venue": "4-1-3",
+     "shortRec": "7-4-5",
+     "normalRec": "2-1-3",
+     "rest": 7,
+     "load": 0,
+     "gp": {
+      "set": 3,
+      "cross": 4,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 0,
+      "long": 4,
+      "mid": 3
+     },
+     "cp": {
+      "set": 7,
+      "cross": 7,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 8
+     },
+     "lateGF": 4,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 70,
+     "rank": 13,
+     "gf": 1.22,
+     "ga": 1.72,
+     "form": "勝勝負負勝",
+     "played": 18,
+     "league": "J1",
+     "venue": "1-2-6",
+     "shortRec": "2-2-3",
+     "normalRec": "4-2-6",
+     "rest": 7,
+     "load": 0,
+     "dist": 400,
+     "gp": {
+      "set": 5,
+      "cross": 3,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 6
+     },
+     "cp": {
+      "set": 7,
+      "cross": 4,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 4,
+      "long": 1,
+      "mid": 5
+     },
+     "lateGF": 3,
+     "lateGA": 8
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 3,
+     "d": 2,
+     "aw": 0
+    },
+    "date": "12/13",
+    "vote": [
+     48.46,
+     24.59,
+     26.95
+    ],
+    "odds": [
+     2.14,
+     3.4,
+     3.21
+    ]
+   },
+   {
+    "home": "広島",
+    "away": "鹿島",
+    "h": {
+     "rating": 75,
+     "rank": 5,
+     "gf": 2.06,
+     "ga": 1.0,
+     "form": "分分分負負",
+     "played": 18,
+     "league": "J1",
+     "venue": "5-2-1",
+     "shortRec": "5-1-4",
+     "normalRec": "5-4-1",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 9,
+      "cross": 6,
+      "combo": 12,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 7
+     },
+     "cp": {
+      "set": 3,
+      "cross": 4,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 2
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.94,
+     "ga": 1.71,
+     "form": "勝勝分分負",
+     "played": 17,
+     "league": "J1",
+     "venue": "2-2-4",
+     "shortRec": "7-5-5",
+     "normalRec": "5-1-1",
+     "rest": 7,
+     "load": 0,
+     "dist": 760,
+     "gp": {
+      "set": 12,
+      "cross": 6,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 8,
+      "cross": 6,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 4,
+      "long": 2,
+      "mid": 3
+     },
+     "lateGF": 6,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 1,
+     "d": 3,
+     "aw": 1
+    },
+    "date": "12/13",
+    "vote": [
+     46.77,
+     27.9,
+     25.33
+    ],
+    "odds": [
+     2.07,
+     3.55,
+     3.23
+    ]
+   },
+   {
+    "home": "浦和",
+    "away": "川崎F",
+    "h": {
+     "rating": 71,
+     "rank": 10,
+     "gf": 1.44,
+     "ga": 1.89,
+     "form": "分負分負分",
+     "played": 18,
+     "league": "J1",
+     "venue": "4-2-2",
+     "shortRec": "8-2-2",
+     "normalRec": "3-2-5",
+     "rest": 7,
+     "load": 0,
+     "gp": {
+      "set": 7,
+      "cross": 9,
+      "combo": 3,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 5,
+      "cross": 8,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 6
+     },
+     "lateGF": 3,
+     "lateGA": 8
+    },
+    "a": {
+     "rating": 73,
+     "rank": 7,
+     "gf": 1.78,
+     "ga": 1.56,
+     "form": "負勝勝負負",
+     "played": 18,
+     "league": "J1",
+     "venue": "3-2-4",
+     "shortRec": "7-0-5",
+     "normalRec": "4-3-3",
+     "rest": 8,
+     "load": 0,
+     "dist": 30,
+     "gp": {
+      "set": 5,
+      "cross": 6,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 7
+     },
+     "cp": {
+      "set": 10,
+      "cross": 5,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "lateGF": 5,
+     "lateGA": 0
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 2,
+     "aw": 1
+    },
+    "date": "12/13",
+    "vote": [
+     36.78,
+     28.06,
+     35.16
+    ],
+    "odds": [
+     2.34,
+     3.58,
+     2.72
+    ]
+   },
+   {
+    "home": "名古屋",
+    "away": "水戸",
+    "h": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.33,
+     "form": "負分勝勝分",
+     "played": 18,
+     "league": "J1",
+     "venue": "3-2-3",
+     "shortRec": "2-2-4",
+     "normalRec": "5-2-4",
+     "rest": 7,
+     "load": 0,
+     "gp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 2
+     },
+     "cp": {
+      "set": 2,
+      "cross": 3,
+      "combo": 12,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 3
+     },
+     "lateGF": 2,
+     "lateGA": 4
+    },
+    "a": {
+     "rating": 69,
+     "rank": 14,
+     "gf": 0.94,
+     "ga": 1.56,
+     "form": "負勝勝勝分",
+     "played": 18,
+     "league": "J1",
+     "venue": "2-2-5",
+     "shortRec": "3-1-5",
+     "normalRec": "4-3-4",
+     "rest": 7,
+     "load": 0,
+     "dist": 330,
+     "gp": {
+      "set": 8,
+      "cross": 1,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "cp": {
+      "set": 7,
+      "cross": 7,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
+     "lateGF": 3,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 1,
+     "d": 1,
+     "aw": 0
+    },
+    "date": "12/13",
+    "vote": [
+     58.3,
+     24.65,
+     17.05
+    ],
+    "odds": [
+     1.72,
+     3.72,
+     4.44
+    ]
+   },
+   {
+    "home": "清水",
+    "away": "神戸",
+    "h": {
+     "rating": 69,
+     "rank": 15,
+     "gf": 0.78,
+     "ga": 1.56,
+     "form": "負分負勝分",
+     "played": 18,
+     "league": "J1",
+     "venue": "3-2-4",
+     "shortRec": "1-2-4",
+     "normalRec": "4-2-6",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 6,
+      "cross": 3,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 1
+     },
+     "cp": {
+      "set": 4,
+      "cross": 3,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 8
+     },
+     "lateGF": 1,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 75,
+     "rank": 4,
+     "gf": 1.65,
+     "ga": 1.0,
+     "form": "負分負勝勝",
+     "played": 17,
+     "league": "J1",
+     "venue": "5-0-3",
+     "shortRec": "9-2-3",
+     "normalRec": "5-2-3",
+     "rest": 5,
+     "load": 0,
+     "dist": 300,
+     "gp": {
+      "set": 9,
+      "cross": 9,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 2,
+      "cross": 3,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 3,
+      "long": 1,
+      "mid": 6
+     },
+     "lateGF": 6,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 0,
+     "aw": 3
+    },
+    "date": "12/12",
+    "vote": [
+     16.27,
+     19.4,
+     64.33
+    ],
+    "odds": [
+     3.71,
+     3.37,
+     1.99
+    ]
+   },
+   {
+    "home": "横浜FM",
+    "away": "長崎",
+    "h": {
+     "rating": 73,
+     "rank": 6,
+     "gf": 1.44,
+     "ga": 1.06,
+     "form": "負分勝分分",
+     "played": 18,
+     "league": "J1",
+     "venue": "3-4-1",
+     "shortRec": "5-5-2",
+     "normalRec": "4-5-1",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 6,
+      "cross": 3,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 3
+     },
+     "lateGF": 3,
+     "lateGA": 4
+    },
+    "a": {
+     "rating": 69,
+     "rank": 19,
+     "gf": 1.11,
+     "ga": 1.5,
+     "form": "分分負負分",
+     "played": 18,
+     "league": "J1",
+     "venue": "0-3-6",
+     "shortRec": "3-1-4",
+     "normalRec": "0-5-6",
+     "rest": 7,
+     "load": 0,
+     "dist": 950,
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 3
+     },
+     "cp": {
+      "set": 9,
+      "cross": 7,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 3
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 1
+    },
+    "date": "12/13",
+    "vote": [
+     73.54,
+     17.01,
+     9.45
+    ],
+    "odds": [
+     1.72,
+     3.9,
+     4.27
+    ]
+   },
+   {
+    "home": "岡山",
+    "away": "柏",
+    "h": {
+     "rating": 72,
+     "rank": 9,
+     "gf": 1.17,
+     "ga": 1.33,
+     "form": "分勝勝分分",
+     "played": 18,
+     "league": "J1",
+     "venue": "4-1-3",
+     "shortRec": "4-1-1",
+     "normalRec": "4-3-5",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 4,
+      "cross": 4,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 0,
+      "long": 2,
+      "mid": 4
+     },
+     "cp": {
+      "set": 9,
+      "cross": 1,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
+      "long": 3,
+      "mid": 3
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 77,
+     "rank": 2,
+     "gf": 2.06,
+     "ga": 1.29,
+     "form": "勝勝負勝勝",
+     "played": 17,
+     "league": "J1",
+     "venue": "5-1-1",
+     "shortRec": "10-2-3",
+     "normalRec": "8-0-2",
+     "rest": 6,
+     "load": 0,
+     "dist": 570,
+     "gp": {
+      "set": 1,
+      "cross": 8,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 9,
+      "long": 1,
+      "mid": 6
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 1
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "12/13",
+    "vote": [
+     14.36,
+     17.54,
+     68.1
+    ],
+    "odds": [
+     4.03,
+     3.59,
+     1.83
+    ]
+   },
+   {
+    "home": "福岡",
+    "away": "FC東京",
+    "h": {
+     "rating": 66,
+     "rank": 20,
+     "gf": 0.83,
+     "ga": 1.67,
+     "form": "分負負負負",
+     "played": 18,
+     "league": "J1",
+     "venue": "2-2-5",
+     "shortRec": "0-1-7",
+     "normalRec": "3-1-7",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 3,
+      "cross": 3,
+      "combo": 1,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 5,
+      "cross": 9,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 9
+     },
+     "lateGF": 1,
+     "lateGA": 6
+    },
+    "a": {
+     "rating": 78,
+     "rank": 1,
+     "gf": 2.22,
+     "ga": 0.61,
+     "form": "勝勝分分勝",
+     "played": 18,
+     "league": "J1",
+     "venue": "5-3-0",
+     "shortRec": "3-4-1",
+     "normalRec": "10-1-0",
+     "rest": 8,
+     "load": 0,
+     "dist": 870,
+     "gp": {
+      "set": 9,
+      "cross": 8,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 9
+     },
+     "cp": {
+      "set": 4,
+      "cross": 1,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 4
+     },
+     "lateGF": 7,
+     "lateGA": 2
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 3,
+     "d": 0,
+     "aw": 2
+    },
+    "date": "12/13",
+    "vote": [
+     10.48,
+     12.66,
+     76.86
+    ],
+    "odds": [
+     6.82,
+     4.22,
+     1.45
+    ]
+   },
+   {
+    "home": "G大阪",
+    "away": "東京V",
+    "h": {
+     "rating": 69,
+     "rank": 18,
+     "gf": 1.06,
+     "ga": 1.53,
+     "form": "分負負勝分",
+     "played": 17,
+     "league": "J1",
+     "venue": "1-3-4",
+     "shortRec": "5-7-3",
+     "normalRec": "0-2-6",
+     "rest": 5,
+     "load": 0,
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 4
+     },
+     "cp": {
+      "set": 7,
+      "cross": 7,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 4
+     },
+     "lateGF": 4,
+     "lateGA": 3
+    },
+    "a": {
+     "rating": 69,
+     "rank": 17,
+     "gf": 0.78,
+     "ga": 1.5,
+     "form": "勝分負負勝",
+     "played": 18,
+     "league": "J1",
+     "venue": "2-3-3",
+     "shortRec": "2-3-3",
+     "normalRec": "3-2-6",
+     "rest": 6,
+     "load": 0,
+     "dist": 370,
+     "gp": {
+      "set": 1,
+      "cross": 5,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 1
+     },
+     "cp": {
+      "set": 5,
+      "cross": 7,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 0,
+      "long": 0,
+      "mid": 7
+     },
+     "lateGF": 3,
+     "lateGA": 3
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 3,
+     "d": 2,
+     "aw": 0
+    },
+    "date": "12/12",
+    "vote": [
+     49.84,
+     28.49,
+     21.67
+    ],
+    "odds": [
+     1.84,
+     3.61,
+     4.05
+    ]
+   },
+   {
+    "home": "いわき",
+    "away": "徳島",
+    "h": {
+     "rating": 72,
+     "rank": 11,
+     "gf": 1.67,
+     "ga": 1.43,
+     "form": "分分負勝分",
+     "played": 21,
+     "league": "J2",
+     "venue": "6-1-3",
+     "shortRec": "2-2-4",
+     "normalRec": "5-3-5",
+     "rest": 5,
+     "load": 0,
+     "gp": {
+      "set": 10,
+      "cross": 5,
+      "combo": 11,
+      "counter": 0,
+      "dribble": 0,
+      "long": 1,
+      "mid": 8
+     },
+     "cp": {
+      "set": 11,
+      "cross": 9,
+      "combo": 2,
+      "counter": 0,
+      "dribble": 4,
+      "long": 0,
+      "mid": 4
+     },
+     "lateGF": 2,
+     "lateGA": 1
+    },
+    "a": {
+     "rating": 71,
+     "rank": 12,
+     "gf": 1.0,
+     "ga": 1.14,
+     "form": "勝負勝勝分",
+     "played": 21,
+     "league": "J2",
+     "venue": "5-1-5",
+     "shortRec": "3-0-3",
+     "normalRec": "5-3-6",
+     "rest": 6,
+     "load": 0,
+     "dist": 650,
+     "gp": {
+      "set": 5,
+      "cross": 5,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 1,
+      "long": 3,
+      "mid": 2
+     },
+     "cp": {
+      "set": 6,
+      "cross": 4,
+      "combo": 6,
+      "counter": 0,
+      "dribble": 2,
+      "long": 2,
+      "mid": 4
+     },
+     "lateGF": 0,
+     "lateGA": 2
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 1,
+     "aw": 2
+    },
+    "date": "12/12",
+    "vote": [
+     42.91,
+     26.47,
+     30.62
+    ],
+    "odds": [
+     1.81,
+     3.43,
+     3.9
+    ]
+   },
+   {
+    "home": "鳥栖",
+    "away": "横浜FC",
+    "h": {
+     "rating": 73,
+     "rank": 8,
+     "gf": 1.33,
+     "ga": 1.1,
+     "form": "勝分勝勝勝",
+     "played": 21,
+     "league": "J2",
+     "venue": "6-1-3",
+     "shortRec": "9-0-4",
+     "normalRec": "3-3-5",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 8,
+      "cross": 5,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 4,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 5
+     },
+     "lateGF": 5,
+     "lateGA": 5
+    },
+    "a": {
+     "rating": 75,
+     "rank": 4,
+     "gf": 1.81,
+     "ga": 1.14,
+     "form": "負負勝分勝",
+     "played": 21,
+     "league": "J2",
+     "venue": "4-4-3",
+     "shortRec": "7-3-1",
+     "normalRec": "5-2-5",
+     "rest": 6,
+     "load": 0,
+     "dist": 870,
+     "gp": {
+      "set": 10,
+      "cross": 10,
+      "combo": 9,
+      "counter": 0,
+      "dribble": 3,
+      "long": 0,
+      "mid": 6
+     },
+     "cp": {
+      "set": 5,
+      "cross": 6,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 4
+     },
+     "lateGF": 6,
+     "lateGA": 5
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 2,
+     "d": 2,
+     "aw": 1
+    },
+    "date": "12/12",
+    "vote": [
+     43.89,
+     24.15,
+     31.96
+    ],
+    "odds": [
+     2.03,
+     3.38,
+     3.24
+    ]
+   },
+   {
+    "home": "山形",
+    "away": "八戸",
+    "h": {
+     "rating": 70,
+     "rank": 15,
+     "gf": 0.95,
+     "ga": 1.29,
+     "form": "負負勝負分",
+     "played": 21,
+     "league": "J2",
+     "venue": "5-1-5",
+     "shortRec": "3-0-7",
+     "normalRec": "4-2-6",
+     "rest": 6,
+     "load": 0,
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 8,
+      "counter": 0,
+      "dribble": 2,
+      "long": 1,
+      "mid": 3
+     },
+     "cp": {
+      "set": 6,
+      "cross": 5,
+      "combo": 10,
+      "counter": 0,
+      "dribble": 2,
+      "long": 0,
+      "mid": 4
+     },
+     "lateGF": 4,
+     "lateGA": 4
+    },
+    "a": {
+     "rating": 69,
+     "rank": 17,
+     "gf": 0.81,
+     "ga": 1.52,
+     "form": "分勝負勝負",
+     "played": 21,
+     "league": "J2",
+     "venue": "3-2-5",
+     "shortRec": "2-1-4",
+     "normalRec": "3-2-9",
+     "rest": 7,
+     "load": 0,
+     "dist": 270,
+     "gp": {
+      "set": 4,
+      "cross": 2,
+      "combo": 5,
+      "counter": 0,
+      "dribble": 1,
+      "long": 0,
+      "mid": 5
+     },
+     "cp": {
+      "set": 12,
+      "cross": 4,
+      "combo": 7,
+      "counter": 0,
+      "dribble": 1,
+      "long": 1,
+      "mid": 7
+     },
+     "lateGF": 0,
+     "lateGA": 4
+    },
+    "weather": "良好",
+    "imp": 1,
+    "h2h": {
+     "hw": 3,
+     "d": 0,
+     "aw": 0
+    },
+    "date": "12/13",
+    "vote": [
+     62.39,
+     19.84,
+     17.77
+    ],
+    "odds": [
+     2.28,
+     3.17,
+     2.85
+    ]
+   }
+  ],
+  "note": "暫定：投票率・順位・成績・パターン・市場オッズまで反映。欠場・出場停止は調査中。"
+ },
  "1676": {
   "label": "第1676回 toto（12/5・6）",
   "game": 13,
@@ -1396,6 +2657,11 @@
      13.45,
      16.14,
      70.41
+    ],
+    "odds": [
+     4.01,
+     3.49,
+     1.89
     ]
    },
    {
@@ -1506,6 +2772,11 @@
      51.92,
      24.25,
      23.83
+    ],
+    "odds": [
+     2.17,
+     3.58,
+     3.05
     ]
    },
    {
@@ -1617,6 +2888,11 @@
      17.38,
      19.64,
      62.98
+    ],
+    "odds": [
+     3.09,
+     3.19,
+     2.32
     ]
    },
    {
@@ -2393,6 +3669,11 @@
      25.62,
      19.08,
      55.3
+    ],
+    "odds": [
+     2.52,
+     3.17,
+     2.66
     ]
    },
    {
@@ -2613,6 +3894,11 @@
      23.53,
      21.26,
      55.21
+    ],
+    "odds": [
+     3.01,
+     3.1,
+     2.29
     ]
    },
    {
@@ -8729,6 +10015,7 @@
       if (x.weather) m.f.weather = x.weather;
       if (x.h2h) m.f.h2h = { ...x.h2h };
       if (x.vote) m.vote = x.vote;
+      if (x.odds) m.odds = x.odds;
       return m;
     });
     state.matches.forEach(applyModel);
@@ -8751,9 +10038,9 @@
   $("refList").innerHTML = Object.keys(REFEREES).map(n => `<option value="${esc(n)}">`).join("");
   ensureMatches();
   // 初回、または以前の版で自動表示したサンプルが残っていて、まだ結果の履歴もない場合は最新の対象試合に置き換える
-  if (!saved) loadRound("1676");
-  else if (!["1665", "1666", "1668", "1670", "1671", "1672", "1673", "1674", "1675", "1676"].includes(state.sampleId) && !state.history.length) {
-    loadRound("1676");
+  if (!saved) loadRound("1679");
+  else if (!["1665", "1666", "1668", "1670", "1671", "1672", "1673", "1674", "1675", "1676", "1679"].includes(state.sampleId) && !state.history.length) {
+    loadRound("1679");
     $("msg").textContent = "以前のサンプルを最新の対象試合に置き換えました。" + $("msg").textContent;
   } else render();
 })();
