@@ -10250,6 +10250,470 @@ const FRAME_DATA = {
    "level": "4"
   }
  ],
+ "ragna": [
+ {
+  "name": "",
+  "input": "5P",
+  "startup": "5",
+  "active": "3",
+  "recovery": "9",
+  "onBlock": "-2",
+  "onHit": "+1",
+  "guard": "All",
+  "level": "0"
+ },
+ {
+  "name": "",
+  "input": "5K",
+  "startup": "9",
+  "active": "4",
+  "recovery": "18",
+  "onBlock": "-8",
+  "onHit": "-5",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "",
+  "input": "c.S",
+  "startup": "7",
+  "active": "6",
+  "recovery": "10",
+  "onBlock": "+1",
+  "onHit": "+5",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "",
+  "input": "f.S",
+  "startup": "12",
+  "active": "2",
+  "recovery": "26",
+  "onBlock": "-11",
+  "onHit": "-8",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "HS（通常版）",
+  "input": "5H",
+  "startup": "16",
+  "active": "5(12)3",
+  "recovery": "19",
+  "onBlock": "-3",
+  "onHit": "",
+  "guard": "All",
+  "level": "4"
+ },
+ {
+  "name": "HS（強化版・ブラッドカインイデア中）",
+  "input": "5H(強化)",
+  "startup": "16",
+  "active": "5(12)3",
+  "recovery": "19",
+  "onBlock": "+6",
+  "onHit": "",
+  "guard": "All (Guard Crush)",
+  "level": "4"
+ },
+ {
+  "name": "ダスト",
+  "input": "5D",
+  "startup": "20~28",
+  "active": "4",
+  "recovery": "25",
+  "onBlock": "-15",
+  "onHit": "±0",
+  "guard": "High",
+  "level": "2"
+ },
+ {
+  "name": "ダスト（最大溜め）",
+  "input": "5[D]",
+  "startup": "28",
+  "active": "4",
+  "recovery": "25",
+  "onBlock": "-10",
+  "onHit": "",
+  "guard": "High",
+  "level": "4"
+ },
+ {
+  "name": "6P（1〜3F上半身・4〜13F膝上無敵）",
+  "input": "6P",
+  "startup": "10",
+  "active": "4",
+  "recovery": "24",
+  "onBlock": "-14",
+  "onHit": "-11",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "6K（中段）",
+  "input": "6K",
+  "startup": "27",
+  "active": "4",
+  "recovery": "8",
+  "onBlock": "+2",
+  "onHit": "+6",
+  "guard": "High",
+  "level": "2"
+ },
+ {
+  "name": "6S（下段→上段）",
+  "input": "6S",
+  "startup": "20",
+  "active": "2(4)2",
+  "recovery": "31",
+  "onBlock": "-16",
+  "onHit": "",
+  "guard": "Low, All",
+  "level": "3"
+ },
+ {
+  "name": "6HS（通常版）",
+  "input": "6H",
+  "startup": "22",
+  "active": "3",
+  "recovery": "15+着地後14",
+  "onBlock": "-13",
+  "onHit": "-10",
+  "guard": "All",
+  "level": "4"
+ },
+ {
+  "name": "6HS（強化版）",
+  "input": "6H(強化)",
+  "startup": "22",
+  "active": "3",
+  "recovery": "15+着地後14",
+  "onBlock": "-10",
+  "onHit": "-10",
+  "guard": "All (Guard Crush)",
+  "level": "4"
+ },
+ {
+  "name": "",
+  "input": "2P",
+  "startup": "5",
+  "active": "2",
+  "recovery": "10",
+  "onBlock": "-2",
+  "onHit": "+1",
+  "guard": "All",
+  "level": "0"
+ },
+ {
+  "name": "",
+  "input": "2K",
+  "startup": "6",
+  "active": "2",
+  "recovery": "12",
+  "onBlock": "-2",
+  "onHit": "+1",
+  "guard": "Low",
+  "level": "1"
+ },
+ {
+  "name": "",
+  "input": "2S",
+  "startup": "10",
+  "active": "3",
+  "recovery": "12",
+  "onBlock": "+2",
+  "onHit": "+5",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "2HS（通常版）",
+  "input": "2H",
+  "startup": "16",
+  "active": "2",
+  "recovery": "23",
+  "onBlock": "-6",
+  "onHit": "",
+  "guard": "Low",
+  "level": "4"
+ },
+ {
+  "name": "2HS（強化版）",
+  "input": "2H(強化)",
+  "startup": "16",
+  "active": "2",
+  "recovery": "23",
+  "onBlock": "+3",
+  "onHit": "",
+  "guard": "Low (Guard Crush)",
+  "level": "4"
+ },
+ {
+  "name": "足払い",
+  "input": "2D",
+  "startup": "10",
+  "active": "3",
+  "recovery": "19",
+  "onBlock": "-8",
+  "onHit": "",
+  "guard": "Low",
+  "level": "2"
+ },
+ {
+  "name": "",
+  "input": "j.P",
+  "startup": "6",
+  "active": "3",
+  "recovery": "9",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "High",
+  "level": "0"
+ },
+ {
+  "name": "",
+  "input": "j.K",
+  "startup": "9",
+  "active": "4",
+  "recovery": "13",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "High",
+  "level": "1"
+ },
+ {
+  "name": "",
+  "input": "j.S",
+  "startup": "13",
+  "active": "3",
+  "recovery": "22",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "High",
+  "level": "2"
+ },
+ {
+  "name": "",
+  "input": "j.H",
+  "startup": "14",
+  "active": "4",
+  "recovery": "24",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "High",
+  "level": "2"
+ },
+ {
+  "name": "",
+  "input": "j.D",
+  "startup": "17",
+  "active": "6",
+  "recovery": "25",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "High",
+  "level": "2"
+ },
+ {
+  "name": "地上投げ",
+  "input": "6D or 4D",
+  "startup": "2",
+  "active": "3",
+  "recovery": "38",
+  "onBlock": "",
+  "onHit": "+40",
+  "guard": "Throw",
+  "level": ""
+ },
+ {
+  "name": "カウンターブリッツ",
+  "input": "ch6D",
+  "startup": "3+暗転36+1",
+  "active": "2",
+  "recovery": "29",
+  "onBlock": "±0",
+  "onHit": "+65",
+  "guard": "All (Guard Crush)",
+  "level": "4"
+ },
+ {
+  "name": "ヘルズファング",
+  "input": "",
+  "startup": "15",
+  "active": "9",
+  "recovery": "31",
+  "onBlock": "-15",
+  "onHit": "-12",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "追加攻撃（ヘルズファング派生）",
+  "input": "",
+  "startup": "16",
+  "active": "3",
+  "recovery": "38",
+  "onBlock": "-24",
+  "onHit": "",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "地上ガントレットハーデス（中段）",
+  "input": "",
+  "startup": "23",
+  "active": "7",
+  "recovery": "10+着地後8",
+  "onBlock": "-4",
+  "onHit": "",
+  "guard": "High",
+  "level": "3"
+ },
+ {
+  "name": "蹴り上げ（ガントレットハーデス派生）",
+  "input": "",
+  "startup": "10",
+  "active": "4",
+  "recovery": "着地まで+着地後14",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "インフェルノディバイダー（S版・1〜13F無敵）",
+  "input": "",
+  "startup": "9",
+  "active": "13",
+  "recovery": "24+着地後20",
+  "onBlock": "-43",
+  "onHit": "",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "インフェルノディバイダー（HS版）",
+  "input": "",
+  "startup": "9",
+  "active": "5・8",
+  "recovery": "29+着地後20",
+  "onBlock": "-43",
+  "onHit": "",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "デッドスパイク（密着時）",
+  "input": "",
+  "startup": "18",
+  "active": "9",
+  "recovery": "",
+  "onBlock": "-7",
+  "onHit": "",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "地上ブラッドサイズ（4〜38F足元無敵）",
+  "input": "",
+  "startup": "32",
+  "active": "3",
+  "recovery": "4+着地後5",
+  "onBlock": "+7",
+  "onHit": "",
+  "guard": "All",
+  "level": "4"
+ },
+ {
+  "name": "空中ブラッドサイズ",
+  "input": "",
+  "startup": "21",
+  "active": "4",
+  "recovery": "着地まで+着地後14",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "ナイトメアエッジ",
+  "input": "",
+  "startup": "17",
+  "active": "3・着地まで・3",
+  "recovery": "33",
+  "onBlock": "-19",
+  "onHit": "",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "追加攻撃（ナイトメアエッジ派生）",
+  "input": "",
+  "startup": "13",
+  "active": "3",
+  "recovery": "33",
+  "onBlock": "-19",
+  "onHit": "",
+  "guard": "All",
+  "level": "3"
+ },
+ {
+  "name": "まだ終わりじゃねぇぞ",
+  "input": "",
+  "startup": "12",
+  "active": "3",
+  "recovery": "19",
+  "onBlock": "-8",
+  "onHit": "",
+  "guard": "All",
+  "level": "2"
+ },
+ {
+  "name": "カーネージシザー 1段目（覚醒）",
+  "input": "",
+  "startup": "8+暗転31+4~21",
+  "active": "2",
+  "recovery": "43",
+  "onBlock": "-26",
+  "onHit": "",
+  "guard": "All",
+  "level": "4"
+ },
+ {
+  "name": "カーネージシザー 2段目（覚醒）",
+  "input": "",
+  "startup": "19",
+  "active": "4",
+  "recovery": "58",
+  "onBlock": "-43",
+  "onHit": "",
+  "guard": "All",
+  "level": "4"
+ },
+ {
+  "name": "ブラッドカインイデア（覚醒・強化状態に入る）",
+  "input": "",
+  "startup": "4+暗転73+11",
+  "active": "",
+  "recovery": "",
+  "onBlock": "",
+  "onHit": "",
+  "guard": "",
+  "level": ""
+ },
+ {
+  "name": "闇に食われろ（ブラッドカインイデア中）",
+  "input": "",
+  "startup": "9+演出349+1",
+  "active": "4",
+  "recovery": "54",
+  "onBlock": "-39",
+  "onHit": "",
+  "guard": "All",
+  "level": "4"
+ }
+],
  "lucy": [
   {
    "name": "",
@@ -17846,7 +18310,8 @@ const KEY_MOVES = {
   "unika": [],
   "jam": [],
   "roboky": [],
-  "lucy": []
+  "lucy": [],
+  "ragna": ["近S（+1）→2S（+2）", "6K（中段・+2）", "ブラッドサイズ（+7）", "インフェルノディバイダー（無敵）", "ブラッドカインイデア"]
 };
 
 // 日本語の技名（GGST memo wiki のフレーム表と照合）。キャラID → { Dustloop の入力: 日本語名 }
